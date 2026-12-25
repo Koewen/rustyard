@@ -4,9 +4,9 @@ use iced::widget::column;
 fn effect(choice: Choice, names: &[String], new: &str) -> String {
     let old = names.join(", ");
     match choice {
-        Choice::Redirect => format!("{old} \u{2192} {new}"),
-        Choice::Retire => format!("{old} retired \u{2192} {new}"),
-        Choice::Alongside => format!("next to {old}"),
+        Choice::Redirect => format!("{old} → {new}"),
+        Choice::Retire => format!("{old} 旧名停用 → {new}"),
+        Choice::Alongside => format!("与 {old} 并存"),
     }
 }
 
@@ -19,16 +19,16 @@ fn elsewhere(held: &[(String, String)]) -> String {
         }
     }
     by.iter()
-        .map(|(owner, names)| format!("{owner} takes {}.", names.join(", ")))
+        .map(|(owner, names)| format!("{owner} 将接管 {}。", names.join(", ")))
         .collect::<Vec<_>>()
         .join(" ")
 }
 
 fn replace_title(apps: usize, replacing: usize) -> String {
     match replacing {
-        n if n == apps => format!("Replace {n} tools?"),
-        1 => format!("Install {apps} apps, 1 as a replacement?"),
-        n => format!("Install {apps} apps, {n} as replacements?"),
+        n if n == apps => format!("替换 {n} 个工具？"),
+        1 => format!("安装 {apps} 个应用，其中 1 个作为替换？"),
+        n => format!("安装 {apps} 个应用，其中 {n} 个作为替换？"),
     }
 }
 
@@ -41,15 +41,15 @@ pub(super) fn warn<'a>(s: impl text::IntoFragment<'a>) -> text::Text<'a> {
 impl Rustyard {
     fn choice_control<'a>(&self, i: usize, choices: &Choices) -> Element<'a, Message> {
         let row_ = &choices.rows[i];
-        let mut options = vec![(Choice::Redirect, format!("Opens {}", row_.name))];
+        let mut options = vec![(Choice::Redirect, format!("打开 {}", row_.name))];
         if row_.alongside {
-            options.push((Choice::Alongside, "Alongside".to_string()));
+            options.push((Choice::Alongside, "并行安装".to_string()));
         }
         options.push((
             Choice::Retire,
             match row_.names.as_slice() {
-                [one] => format!("Retire {one}"),
-                _ => "Retire".to_string(),
+                [one] => format!("停用 {one}"),
+                _ => "停用旧名".to_string(),
             },
         ));
         let mut seg = row![].spacing(2);
@@ -118,7 +118,7 @@ impl Rustyard {
                     push(format!("{:.1} MB", *size as f64 / 1_048_576.0), muted_c);
                 }
                 Action::Download { .. } => {}
-                Action::Package { manager, .. } => push(format!("with {}", manager.label()), muted_c),
+                Action::Package { manager, .. } => push(format!("使用 {}", manager.label()), muted_c),
             }
         }
         rich_text(parts).size(12).into()
@@ -126,9 +126,9 @@ impl Rustyard {
 
     fn verification_badge<'a>(&self, p: &Plan) -> Element<'a, Message> {
         let short = match p.verification {
-            Verification::PackageManager => "package manager",
+            Verification::PackageManager => "包管理器",
             v if v.is_verified() => "verified",
-            _ => "not verified",
+            _ => "未验证",
         };
         tooltip(
             badge(short, verification_tone(p.verification)),
@@ -147,7 +147,7 @@ impl Rustyard {
         let mut col = column![
             rich_text![
                 span::<(), _>("\u{25cf} ").color(style::accent(&theme)),
-                span("Recommended. Only names typed in a terminal change: the old programs stay installed, scripts keep using them, and you can undo this any time.")
+                span("推荐。只有终端中输入的名称会改变：旧程序仍然保留，脚本继续可用，且可随时撤销。")
                     .color(style::faint(&theme)),
             ]
             .size(12)
@@ -157,7 +157,7 @@ impl Rustyard {
             col = col.push(
                 row![
                     warn(super::actions::short_blocked()).width(FILL),
-                    button(text("Copy the command").size(12))
+                    button(text("复制命令").size(12))
                         .padding(0)
                         .style(style::link)
                         .on_press(Message::Copy(replace::ALLOW_COMMAND.into())),
@@ -172,7 +172,7 @@ impl Rustyard {
     fn buttons<'a>(&self, verb: &str, danger: bool) -> Element<'a, Message> {
         row![
             Space::new().width(FILL),
-            button(text("Cancel").size(13))
+            button(text("取消").size(13))
                 .padding([6, 14])
                 .style(style::secondary)
                 .on_press(Message::Cancel),
@@ -198,21 +198,21 @@ impl Rustyard {
                 let adopting = plans.iter().all(Plan::adopts);
                 let taking = choices.as_ref().map_or(0, |c| c.takeovers().len());
                 let verb = match (update, replacing) {
-                    (true, _) => "Update",
-                    _ if replacing && taking < plans.len() => "Install",
+                    (true, _) => "更新",
+                    _ if replacing && taking < plans.len() => "安装",
                     (_, true) => "Replace",
-                    _ if adopting => "Manage with Rustyard",
-                    _ => "Install",
+                    _ if adopting => "交由 Rustyard 管理",
+                    _ => "安装",
                 };
                 let title = match (plans.as_slice(), choices) {
                     ([p], Some(c)) if replacing => {
-                        format!("Replace {} with {}?", c.taken(0).join(", "), p.name)
+                        format!("用 {} 替换 {}？", c.taken(0).join(", "), p.name)
                     }
                     (_, Some(_)) if replacing => replace_title(plans.len(), taking),
-                    ([p], _) if adopting => format!("Let Rustyard manage {}?", p.name),
-                    _ if adopting => format!("Let Rustyard manage {} apps?", plans.len()),
-                    ([p], _) => format!("{verb} {}?", version::titled(&p.name, &p.version)),
-                    _ => format!("{verb} {} apps?", plans.len()),
+                    ([p], _) if adopting => format!("让 Rustyard 管理 {}？", p.name),
+                    _ if adopting => format!("让 Rustyard 管理 {} 个应用？", plans.len()),
+                    ([p], _) => format!("{verb} {}？", version::titled(&p.name, &p.version)),
+                    _ => format!("{verb} {} 个应用？", plans.len()),
                 };
                 let mut col = column![text(title).size(20).font(style::SEMIBOLD)].spacing(16);
                 let mut list = column![].spacing(14);
@@ -238,7 +238,7 @@ impl Rustyard {
                             }
                         } else if !p.is_automatic() {
                             extra.push(
-                                faint("It has its own installer, so the old name is left alone.")
+                                faint("它自带安装程序，因此不会改动旧名称。")
                                     .size(12)
                                     .into(),
                             );
@@ -259,7 +259,7 @@ impl Rustyard {
                             }
                             if let Some(url) = p.virustotal_url() {
                                 w = w.push(
-                                    button(text("Check this file on VirusTotal").size(12))
+                                    button(text("在 VirusTotal 检查此文件").size(12))
                                         .padding(0)
                                         .style(style::link)
                                         .on_press(Message::Url(url)),
@@ -273,7 +273,7 @@ impl Rustyard {
                     }
                     if p.elevated {
                         extra.push(
-                            muted("Your system will ask for an administrator password.")
+                            muted("系统将要求输入管理员密码。")
                                 .size(12)
                                 .into(),
                         );
@@ -303,7 +303,7 @@ impl Rustyard {
                     col = col.push(
                         checkbox(*add_path)
                             .label(format!(
-                                "Let terminals find installed programs (adds {} to your PATH)",
+                                "让终端能找到已安装程序（将 {} 添加到 PATH）",
                                 self.paths.bin.display()
                             ))
                             .text_size(13)
@@ -320,7 +320,7 @@ impl Rustyard {
                     extra.push(faint(n.clone()).size(12).into());
                 }
                 column![
-                    text(format!("Replace {} with {}?", r.names.join(", "), r.name))
+                    text(format!("用 {} 替换 {}？", r.names.join(", "), r.name))
                         .size(20)
                         .font(style::SEMIBOLD),
                     self.dialog_row(
@@ -346,23 +346,23 @@ impl Rustyard {
                 };
                 let keep = r
                     .may_be_the_users()
-                    .map(|why| format!("{why}. To keep it, choose Stop managing in My apps instead."));
+                    .map(|why| format!("{why}。若要保留它，请改为在“我的应用”中选择“停止管理”。"));
                 let what = match &r.method {
-                    Method::Package { manager, package, .. } => format!("Rustyard will ask {} to remove `{package}`.", manager.label()),
+                    Method::Package { manager, package, .. } => format!("Rustyard 将请求 {} 移除 `{package}`。", manager.label()),
                     Method::Assisted { .. } => {
-                        "Rustyard will delete the installer it downloaded. Remove the application itself where your system lists its apps; on Windows, Rustyard opens that page for you.".into()
+                        "Rustyard 会删除下载的安装包。应用本身请到系统应用列表卸载；Windows 上 Rustyard 会为你打开该页面。".into()
                     }
                     Method::Managed { .. } => format!(
-                        "Rustyard will delete the {} files and folders it installed. Your settings and data are not touched.",
+                        "Rustyard 将删除它安装的 {} 个文件和文件夹，不会改动你的设置和数据。",
                         r.files.len() + r.executables.len()
                     ),
                 };
                 column![
-                    text(format!("Uninstall {}?", r.name)).size(20).font(style::SEMIBOLD),
+                    text(format!("卸载 {}？", r.name)).size(20).font(style::SEMIBOLD),
                     muted(what).size(13),
                     keep.map(|k| muted(k).size(13)),
                     command.map(|c| text(c).size(12).font(style::MONO)),
-                    self.buttons("Uninstall", true),
+                    self.buttons("卸载", true),
                 ]
                 .spacing(14)
                 .into()

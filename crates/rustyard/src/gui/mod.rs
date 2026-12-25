@@ -442,15 +442,15 @@ fn throttled(id: &str, send: impl Fn(Message)) -> impl FnMut(Progress) {
 fn progress_label(busy: &str, progress: Option<&Progress>) -> String {
     let mb = |b: u64| b as f64 / 1e6;
     match progress {
-        Some(Progress::Download { done, total }) if *total > 0 && done == total => "Downloaded".into(),
+        Some(Progress::Download { done, total }) if *total > 0 && done == total => "已下载".into(),
         Some(Progress::Download { done, total }) if *total > 0 => {
-            format!("Downloading {:.1} / {:.1} MB", mb(*done), mb(*total))
+            format!("正在下载 {:.1} / {:.1} MB", mb(*done), mb(*total))
         }
-        Some(Progress::Download { done, .. }) => format!("Downloading {:.1} MB", mb(*done)),
-        Some(Progress::Verify) => "Verifying…".into(),
-        Some(Progress::Extract) => "Unpacking…".into(),
-        Some(Progress::Install) => "Installing…".into(),
-        Some(Progress::Failed(_)) => "Failed".into(),
+        Some(Progress::Download { done, .. }) => format!("正在下载 {:.1} MB", mb(*done)),
+        Some(Progress::Verify) => "正在校验…".into(),
+        Some(Progress::Extract) => "正在解压…".into(),
+        Some(Progress::Install) => "正在安装…".into(),
+        Some(Progress::Failed(_)) => "失败".into(),
         Some(Progress::Output(Output {
             fraction: Some(done), ..
         })) => format!("{} {:.0}%", busy.trim_end_matches('…'), done * 100.0),
@@ -611,7 +611,7 @@ fn hint<'a>(
 }
 
 fn unofficial<'a>(app: &App) -> Element<'a, Message> {
-    let tag = pill("Unofficial", Tone::Warn);
+    let tag = pill("非官方", Tone::Warn);
     match app.unofficial_note() {
         Some(note) => hint(tag, note, tooltip::Position::Bottom),
         None => tag,
@@ -627,24 +627,24 @@ pub(crate) enum Place {
 fn trust_marks<'a>(app: &App, place: Place) -> [Option<Element<'a, Message>>; 2] {
     let unproven = || {
         app.unverified_build_note()
-            .map(|note| ("Unverified build", Tone::Warn, note))
-            .or_else(|| app.large_repo_note().map(|note| ("Large repo", Tone::Neutral, note)))
+            .map(|note| ("未验证构建", Tone::Warn, note))
+            .or_else(|| app.large_repo_note().map(|note| ("大型仓库", Tone::Neutral, note)))
     };
     let build = match (app.verified_build_note(), place) {
-        (Some(note), _) => Some(("Verified build", Tone::Patina, note)),
+        (Some(note), _) => Some(("已验证构建", Tone::Patina, note)),
         (None, Place::Page) => unproven(),
         (None, Place::Card) => None,
     };
     let advisories = app
         .advisories_note()
         .filter(|_| place == Place::Page)
-        .map(|note| ("Vulnerable dependencies", Tone::Warn, note));
+        .map(|note| ("存在漏洞的依赖", Tone::Warn, note));
     [build, advisories]
         .map(|mark| mark.map(|(label, tone, note)| hint(pill(label, tone), note, tooltip::Position::Bottom)))
 }
 
 fn partly_rust<'a>(app: &App) -> Element<'a, Message> {
-    pill(format!("Partly Rust · {}%", app.meta.rust_percent), Tone::Rust)
+    pill(format!("部分 Rust · {}%", app.meta.rust_percent), Tone::Rust)
 }
 
 fn badge<'a>(label: impl text::IntoFragment<'a>, tone: Tone) -> Element<'a, Message> {
@@ -668,9 +668,9 @@ fn verification_tone(v: Verification) -> Tone {
 fn fit<'a>(rel: Relation) -> Element<'a, Message> {
     let direct = rel == Relation::Direct;
     let meaning = if direct {
-        "Same job, same way of working"
+        "相同用途、相同工作方式"
     } else {
-        "Covers much of the same, but works its own way"
+        "覆盖大部分相同用途，但工作方式不同"
     };
     let tag = row![
         container(Space::new())
@@ -1128,9 +1128,9 @@ impl Rustyard {
 
     fn oxidize_label(&self) -> &'static str {
         match self.host.platform.os {
-            Os::Macos => "Oxidize this Mac",
-            Os::Windows => "Oxidize this PC",
-            _ => "Oxidize this computer",
+            Os::Macos => "替换本机程序",
+            Os::Windows => "替换本机程序",
+            _ => "替换本机程序",
         }
     }
 
@@ -1165,15 +1165,15 @@ impl Rustyard {
         Some(panel(
             row![
                 muted(format!(
-                    "Rustyard just installed {name}. If it saved you time, a star on GitHub helps more people find Rustyard."
+                    "Rustyard 刚安装了 {name}。如果它帮你节省了时间，在 GitHub 加星能让更多人发现 Rustyard。"
                 ))
                 .size(13)
                 .width(FILL),
-                button(text("Not now").size(13))
+                button(text("暂不").size(13))
                     .padding([6, 14])
                     .style(style::secondary)
                     .on_press(Message::SkipStar),
-                button(starred("Star Rustyard", 13.0, style::SEMIBOLD))
+                button(starred("给 Rustyard 加星", 13.0, style::SEMIBOLD))
                     .padding([6, 14])
                     .style(style::primary)
                     .on_press(Message::StarRustyard),

@@ -26,7 +26,7 @@ impl OwnRun {
             now,
             command: None,
             output: Output {
-                step: "Starting".into(),
+                step: "正在启动".into(),
                 ..Output::default()
             },
             ended: None,
@@ -51,14 +51,14 @@ impl OwnRun {
             Some(Progress::Download { done, total }) => {
                 self.output.fraction = (total > 0).then_some((done as f64 / total as f64) as f32);
                 self.output.step = if total > 0 {
-                    format!("Downloading {} of {}", mb(done), mb(total))
+                    format!("正在下载 {} / {}", mb(done), mb(total))
                 } else {
-                    format!("Downloading {}", mb(done))
+                    format!("正在下载 {}", mb(done))
                 };
             }
-            Some(Progress::Verify) => step(&mut self.output, "Checking the download against its checksum".into()),
-            Some(Progress::Extract) => step(&mut self.output, "Unpacking".into()),
-            Some(Progress::Install) => step(&mut self.output, "Putting the new version in place".into()),
+            Some(Progress::Verify) => step(&mut self.output, "正在校验下载文件的校验和".into()),
+            Some(Progress::Extract) => step(&mut self.output, "正在解压".into()),
+            Some(Progress::Install) => step(&mut self.output, "正在放置新版本".into()),
         }
     }
 
@@ -105,7 +105,7 @@ impl OwnRun {
             Some(Ok(())) => {}
             Some(Err(e)) => {
                 let mut line = row![
-                    text(format!("The update failed after {elapsed}. {e}"))
+                    text(format!("更新在 {elapsed} 后失败。{e}"))
                         .size(13)
                         .width(FILL)
                 ]
@@ -154,13 +154,13 @@ impl OwnRun {
             container(body).padding([8, 12])
         };
         let count = match lines.len() {
-            1 => "1 line".to_string(),
-            n => format!("{n} lines"),
+            1 => "1 行".to_string(),
+            n => format!("{n} 行"),
         };
         let toggle = match (self.open, tail) {
-            (true, _) => "Show less".to_string(),
-            (false, 0) => format!("Show log ({count})"),
-            (false, _) => format!("Show full log ({count})"),
+            (true, _) => "收起".to_string(),
+            (false, 0) => format!("显示日志（{count}）"),
+            (false, _) => format!("显示完整日志（{count}）"),
         };
         if self.open || tail > 0 {
             col = col.push(container(log).width(FILL).clip(true).style(style::code));
@@ -170,7 +170,7 @@ impl OwnRun {
                 button(text(toggle).size(12))
                     .style(style::link)
                     .on_press(Message::ToggleOwnLog),
-                button(text("Copy log").size(12))
+                button(text("复制日志").size(12))
                     .style(style::link)
                     .on_press(Message::Copy(self.log())),
             ]
@@ -196,7 +196,7 @@ impl OwnRun {
     fn copy_command(&self) -> Option<Element<'_, Message>> {
         let cmd = self.command.as_ref()?;
         Some(
-            button(text("Copy command").size(12))
+            button(text("复制命令").size(12))
                 .padding([4, 10])
                 .style(style::secondary)
                 .on_press(Message::Copy(cmd.clone()))

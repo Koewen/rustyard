@@ -35,7 +35,7 @@ impl Rustyard {
     }
 
     fn search_field(&self) -> Element<'_, Message> {
-        let field = text_input(&format!("Search {} apps", self.index.apps.len()), &self.query)
+        let field = text_input(&format!("搜索 {} 个应用", self.index.apps.len()), &self.query)
             .id(iced::widget::Id::new(SEARCH))
             .on_input(Message::Query)
             .padding(iced::Padding {
@@ -115,14 +115,14 @@ impl Rustyard {
         let mut pages = column![
             link(
                 pixels::DISCOVER,
-                "Discover",
+                "发现",
                 on_page(Page::Discover),
                 Message::Nav(Page::Discover),
                 None
             ),
             link(
                 pixels::GRID,
-                "Categories",
+                "分类",
                 browsing && self.category.is_none(),
                 Message::ToggleCategories,
                 Some(chevron.into())
@@ -169,7 +169,7 @@ impl Rustyard {
             ))
             .push(link(
                 pixels::BOX,
-                "My apps",
+                "我的应用",
                 on_page(Page::Apps),
                 Message::Nav(Page::Apps),
                 pending.or_else(|| count(self.receipts.len())),
@@ -186,7 +186,7 @@ impl Rustyard {
             .padding(0)
             .style(style::side_link(false))
             .on_press(Message::SetTheme(switch_to(dark, self.system_dark))),
-            container(text(if dark { "Light mode" } else { "Dark mode" }).size(12))
+            container(text(if dark { "浅色模式" } else { "深色模式" }).size(12))
                 .padding([7, 10])
                 .style(style::hint),
             tooltip::Position::Top,
@@ -222,7 +222,7 @@ impl Rustyard {
             scrolled(pages).height(FILL),
             link(
                 pixels::COG,
-                "Settings",
+                "设置",
                 on_page(Page::Settings) || on_page(Page::Port),
                 Message::Nav(Page::Settings),
                 None
@@ -231,7 +231,7 @@ impl Rustyard {
             row![switch, Space::new().width(FILL), row![discord, star].spacing(6)]
                 .align_y(Alignment::Center)
                 .padding([0, 4]),
-            container(faint(format!("{} apps · {}", self.index.apps.len(), self.sync_status)).size(12)).padding(
+            container(faint(format!("{} 个应用 · {}", self.index.apps.len(), self.sync_status)).size(12)).padding(
                 iced::Padding {
                     top: 10.0,
                     right: 10.0,

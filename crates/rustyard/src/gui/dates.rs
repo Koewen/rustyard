@@ -1,5 +1,5 @@
 const MONTHS: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月",
 ];
 
 pub(super) fn day(stamp: &str) -> Option<String> {
@@ -21,7 +21,7 @@ pub(super) fn day(stamp: &str) -> Option<String> {
         4 | 6 | 9 | 11 => 30,
         _ => 31,
     };
-    (dashes && (1..=last).contains(&day)).then(|| format!("{name} {day}, {year}"))
+    (dashes && (1..=last).contains(&day)).then(|| format!("{year}年{name}{day}日"))
 }
 
 pub(super) fn in_text(s: &str) -> String {

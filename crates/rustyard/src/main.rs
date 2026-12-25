@@ -67,7 +67,7 @@ fn run_gui() -> ExitCode {
                 unsafe { std::env::set_var("ICED_BACKEND", "tiny-skia") };
                 if last_start_died {
                     renderer::log(
-                        "the last start on DX12 ended before its first frame (a driver crash, or Rustyard was closed); using the software renderer until an update",
+                        "上次 DX12 启动在首帧前退出（驱动崩溃或 Rustyard 被关闭）；在更新前将使用软件渲染",
                     );
                 }
             }
@@ -84,12 +84,12 @@ fn run_gui() -> ExitCode {
             eprintln!("error: {e}");
             #[cfg(windows)]
             {
-                renderer::log(&format!("could not open the window: {e}"));
+                renderer::log(&format!("无法打开窗口：{e}"));
                 if renderer::retry_in_software(&e, !has_console()) {
                     return ExitCode::SUCCESS;
                 }
                 if !has_console() {
-                    show_error(&with_details(format!("Rustyard could not open its window.\n\n{e}")));
+                    show_error(&with_details(format!("Rustyard 无法打开窗口。\n\n{e}")));
                 }
             }
             ExitCode::FAILURE
@@ -152,7 +152,7 @@ fn detach_own_console() {
         if GetConsoleProcessList(&mut pids) == 1 {
             let _ = FreeConsole();
             // EXTERNAL: Windows leaves the standard handles on the closed console, and starting a
-            // program with them fails with "The request is not supported".
+            // program with them fails with "不支持该请求".
             for which in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
                 let _ = SetStdHandle(which, HANDLE(std::ptr::null_mut()));
             }
@@ -180,7 +180,7 @@ fn report_in_a_box_on_panic() {
             return;
         }
         if !has_console() {
-            show_error(&with_details(format!("Rustyard stopped unexpectedly.\n\n{panic}")));
+            show_error(&with_details(format!("Rustyard 意外停止。\n\n{panic}")));
         }
     }));
 }
@@ -188,7 +188,7 @@ fn report_in_a_box_on_panic() {
 #[cfg(all(windows, feature = "gui"))]
 fn with_details(message: String) -> String {
     match renderer::log_file() {
-        Some(log) => format!("{message}\n\nDetails: {}", log.display()),
+        Some(log) => format!("{message}\n\n详情：{}", log.display()),
         None => message,
     }
 }
@@ -282,7 +282,7 @@ fn setup_in_window() -> ExitCode {
     };
     let broke = match setup::run(paths, answer.clone(), own_backend) {
         Ok(()) if answer.get() != State::Unanswered => return answer.get().exit_code().into(),
-        Ok(()) => "The setup window closed by itself.".to_string(),
+        Ok(()) => "安装窗口自行关闭了。".to_string(),
         Err(e) => e,
     };
     after_setup_broke(&answer, own_backend, &broke).into()
@@ -391,7 +391,7 @@ fn screen_reader_flag() -> bool {
 fn setup_with_dialogs(answer: &gui::setup::Answer, own_backend: bool) -> u8 {
     use gui::setup::{State, open_command};
     let failed = |e: &dyn std::fmt::Display| {
-        show_error(&format!("Rustyard could not be installed.\n\n{e}"));
+        show_error(&format!("无法安装 Rustyard。\n\n{e}"));
         State::Failed.exit_code()
     };
     let paths = match rustyard_core::paths::Paths::detect() {
@@ -399,7 +399,7 @@ fn setup_with_dialogs(answer: &gui::setup::Answer, own_backend: bool) -> u8 {
         Err(e) => return failed(&e),
     };
     let question = format!(
-        "Install Rustyard for your user? It goes in {}, the Start menu and Settings > Apps. No administrator rights needed.",
+        "为当前用户安装 Rustyard？将安装到 {}、开始菜单和“设置 > 应用”，无需管理员权限。",
         paths.own_home.display()
     );
     if !ask(&question) {
@@ -415,7 +415,7 @@ fn setup_with_dialogs(answer: &gui::setup::Answer, own_backend: bool) -> u8 {
     };
     if let Err(e) = open_command(&done.exe, own_backend).spawn() {
         show_error(&format!(
-            "Rustyard is installed, but could not be opened. Open it from the Start menu.\n\n{e}"
+            "Rustyard 已安装但无法打开，请从开始菜单启动。\n\n{e}"
         ));
     }
     answer.get().exit_code()

@@ -85,9 +85,9 @@ impl Receipt {
 impl Method {
     pub fn label(&self) -> String {
         match self {
-            Method::Managed { format } => format!("Managed by Rustyard ({})", format.label()),
-            Method::Assisted { format } => format!("Installed with the system installer ({})", format.label()),
-            Method::Package { manager, package, .. } => format!("{} package `{package}`", manager.label()),
+            Method::Managed { format } => format!("由 Rustyard 管理（{}）", format.label()),
+            Method::Assisted { format } => format!("通过系统安装程序安装（{}）", format.label()),
+            Method::Package { manager, package, .. } => format!("{} 软件包 `{package}`", manager.label()),
         }
     }
 }
@@ -109,31 +109,31 @@ impl Verification {
 
     pub fn label(self) -> &'static str {
         match self {
-            Verification::PublisherChecksum => "Verified: publisher checksum",
-            Verification::RegistryPin => "Verified: registry checksum",
-            Verification::GithubDigest => "Verified: GitHub upload digest",
-            Verification::PackageManager => "Left to the package manager",
-            Verification::Unverified => "Unverified: no checksum published",
+            Verification::PublisherChecksum => "已验证：发布者校验和",
+            Verification::RegistryPin => "已验证：软件源校验和",
+            Verification::GithubDigest => "已验证：GitHub 上传摘要",
+            Verification::PackageManager => "交由包管理器校验",
+            Verification::Unverified => "未验证：未发布校验和",
         }
     }
 
     pub fn explain(self) -> &'static str {
         match self {
             Verification::PublisherChecksum => {
-                "The download matched the SHA-256 checksum the project published with the release."
+                "下载文件与项目随发布提供的 SHA-256 校验和一致。"
             }
             Verification::RegistryPin => {
-                "The download matched the SHA-256 checksum recorded in the reviewed registry manifest."
+                "下载文件与经审核的软件源清单中记录的 SHA-256 校验和一致。"
             }
             Verification::GithubDigest => {
-                "The download matched the SHA-256 digest GitHub computed when the file was uploaded to the release. \
-                 This proves the file was not altered in transit; it does not prove who built it."
+                "下载文件与 GitHub 在上传发布文件时计算的 SHA-256 摘要一致。\
+                 这证明文件在传输过程中未被篡改，但不能证明构建者身份。"
             }
             Verification::PackageManager => {
-                "The package manager does the download and any checks, not Rustyard. It may have an older version than the project."
+                "下载与校验由包管理器负责，而非 Rustyard。其版本可能比项目最新版旧。"
             }
             Verification::Unverified => {
-                "The project published no checksum, so Rustyard could not confirm the file's integrity beyond HTTPS."
+                "项目未发布校验和，因此除 HTTPS 之外，Rustyard 无法确认文件完整性。"
             }
         }
     }

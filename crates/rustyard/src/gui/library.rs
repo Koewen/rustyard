@@ -66,39 +66,39 @@ impl Rustyard {
         if self.own_update == OwnUpdate::Done {
             let restart = self.busy.is_empty().then_some(Message::Restart);
             return Some(notice(
-                "Rustyard is updated".into(),
+                "Rustyard 已更新".into(),
                 None,
-                Some(("Restart".into(), restart)),
+                Some(("重启".into(), restart)),
                 None,
             ));
         }
         let new = version::display(&self.own_release()?.version);
         let running = self.own_update == OwnUpdate::Running;
-        let headline = format!("Rustyard {new} is out");
-        let have = format!("You have {VERSION}");
+        let headline = format!("Rustyard {new} 已发布");
+        let have = format!("当前版本 {VERSION}");
         let Some(managed) = self.own_managed() else {
-            let act = (!running).then(|| ("Update".to_string(), Some(Message::UpdateSelf)));
+            let act = (!running).then(|| ("更新".to_string(), Some(Message::UpdateSelf)));
             return Some(notice(headline, Some(have), act, None));
         };
         let mut why = managed.advice.to_string();
         if managed.admin && managed.package.is_some() {
-            why.push_str(" macOS asks for your administrator password to replace it.");
+            why.push_str(" macOS 会要求输入管理员密码来完成替换。");
         }
         let (act, detail) = match (managed.package, &managed.command) {
             (Some((manager, _)), command) => (
-                (!running).then(|| (format!("Update with {}", manager.label()), Some(Message::UpdateSelf))),
+                (!running).then(|| (format!("使用 {} 更新", manager.label()), Some(Message::UpdateSelf))),
                 match command {
-                    Some(c) => format!("{why}\nRuns {c}"),
+                    Some(c) => format!("{why}\n运行 {c}"),
                     None => why,
                 },
             ),
             (None, Some(command)) => (
-                Some(("Copy update command".to_string(), Some(Message::Copy(command.clone())))),
+                Some(("复制更新命令".to_string(), Some(Message::Copy(command.clone())))),
                 format!("{why}\n{command}"),
             ),
             (None, None) => (
                 Some((
-                    "Open release page".to_string(),
+                    "打开发布页".to_string(),
                     Some(Message::Url(self_update::RELEASES.into())),
                 )),
                 why,
@@ -119,14 +119,14 @@ impl Rustyard {
         };
         let mut line = row![].spacing(8).align_y(Alignment::Center);
         if let Some(n) = names(NameMode::Redirect) {
-            line = line.push(muted(format!("Replaces {n}: the old name opens {}.", r.name)).size(12));
+            line = line.push(muted(format!("替代 {n} 个：旧名称将打开 {}。", r.name)).size(12));
         }
         if let Some(n) = names(NameMode::Retire) {
-            line = line.push(muted(format!("Replaces {n}: the old name is retired.")).size(12));
+            line = line.push(muted(format!("替代 {n} 个：旧名称已停用。")).size(12));
         }
         if !self.busy.contains_key(&r.id) {
             line = line.push(
-                button(text("Undo").size(12))
+                button(text("撤销").size(12))
                     .padding(0)
                     .style(style::link)
                     .on_press(Message::Restore(r.id.clone())),
@@ -166,7 +166,7 @@ impl Rustyard {
                         self.framed(id, name, 40.0),
                         column![
                             text(name.clone()).size(15).font(style::SEMIBOLD),
-                            muted(format!("{} package `{}`", here.manager.label(), here.package)).size(12.5),
+                            muted(format!("{} 包 `{}`", here.manager.label(), here.package)).size(12.5),
                         ]
                         .spacing(3)
                         .width(FILL)
@@ -178,7 +178,7 @@ impl Rustyard {
                 .on_press(Message::Open(id.to_string()));
                 let action: Element<'_, Message> = match self.busy_label(id) {
                     Some(s) => muted(s).size(13).into(),
-                    None => small("Manage", style::secondary)
+                    None => small("管理", style::secondary)
                         .on_press(Message::Install(vec![id.to_string()], Intent::Copy))
                         .into(),
                 };
@@ -188,8 +188,8 @@ impl Rustyard {
         (!rows.is_empty()).then(|| {
             column![
                 column![
-                    text("Also on this computer").size(17).font(style::SEMIBOLD),
-                    muted("Apps from the marketplace that you installed without Rustyard. Manage one to update and uninstall it from here. It stays as it is: nothing is reinstalled.")
+                    text("本机也已安装").size(17).font(style::SEMIBOLD),
+                    muted("你从应用商店安装但未经 Rustyard 管理的应用。管理其中一个即可在此更新或卸载，不会重新安装。")
                         .size(13.5),
                 ]
                 .spacing(2),
@@ -202,15 +202,15 @@ impl Rustyard {
 
     pub(super) fn installed<'a>(&'a self) -> Element<'a, Message> {
         let sub = match self.receipts.len() {
-            0 => "Apps Rustyard installed, ready to open, update or uninstall.".to_string(),
-            1 => "1 app Rustyard manages.".to_string(),
-            n => format!("{n} apps Rustyard manages."),
+            0 => "Rustyard 安装的应用，可直接打开、更新或卸载。".to_string(),
+            1 => "Rustyard 管理 1 个应用。".to_string(),
+            n => format!("Rustyard 管理 {n} 个应用。"),
         };
         let check = button(
             text(if self.syncing {
-                "Checking…"
+                "正在检查…"
             } else {
-                "Check for updates"
+                "检查更新"
             })
             .size(13.5)
             .font(style::MEDIUM)
@@ -220,12 +220,12 @@ impl Rustyard {
         .padding([0, 14])
         .style(style::secondary)
         .on_press_maybe((!self.syncing).then_some(Message::Sync));
-        let mut top = row![heading("My apps", sub), Space::new().width(FILL), check]
+        let mut top = row![heading("我的应用", sub), Space::new().width(FILL), check]
             .spacing(10)
             .align_y(Alignment::End);
         if self.receipts.len() > 1 {
             top = top.push(
-                text_input("Filter installed apps", &self.installed_query)
+                text_input("筛选已安装应用", &self.installed_query)
                     .on_input(Message::FilterInstalled)
                     .padding([9, 14])
                     .size(14)
@@ -250,8 +250,8 @@ impl Rustyard {
             let shown = names.iter().take(4).cloned().collect::<Vec<_>>().join(", ");
             let rest = names.len().saturating_sub(4);
             let title = match waiting.len() {
-                1 => "1 update ready".to_string(),
-                n => format!("{n} updates ready"),
+                1 => "1 个更新就绪".to_string(),
+                n => format!("{n} 个更新就绪"),
             };
             col = col.push(
                 container(
@@ -259,7 +259,7 @@ impl Rustyard {
                         column![
                             text(title).size(17).font(style::SEMIBOLD),
                             muted(if rest > 0 {
-                                format!("{shown} and {rest} more")
+                                format!("{shown} 及另外 {rest} 个")
                             } else {
                                 shown
                             })
@@ -268,7 +268,7 @@ impl Rustyard {
                         .spacing(2)
                         .width(FILL),
                         button(
-                            text(if waiting.len() == 1 { "Update" } else { "Update all" })
+                            text(if waiting.len() == 1 { "更新" } else { "全部更新" })
                                 .size(14)
                                 .font(style::SEMIBOLD)
                                 .height(FILL)
@@ -294,15 +294,15 @@ impl Rustyard {
             }
             return col
                 .push(empty(
-                    "Nothing installed yet",
-                    "Apps you install with Rustyard show up here, ready to open, update or uninstall.",
-                    Some(("Explore the marketplace", Message::Nav(Page::Discover))),
+                    "尚未安装任何应用",
+                    "通过 Rustyard 安装的应用会显示在这里，可打开、更新或卸载。",
+                    Some(("浏览应用商店", Message::Nav(Page::Discover))),
                 ))
                 .into();
         }
         let shown = self.installed_shown();
         if shown.is_empty() {
-            col = col.push(muted(format!("No installed app matches “{}”.", self.installed_query)).size(14));
+            col = col.push(muted(format!("没有匹配“{}”的已安装应用。", self.installed_query)).size(14));
         }
         let mut list_rows = Vec::new();
         for r in shown {
@@ -323,7 +323,7 @@ impl Rustyard {
                         AUTO_UPDATE_SLOT,
                         if package {
                             Some(
-                                small("Stop managing", style::quiet)
+                                small("停止管理", style::quiet)
                                     .padding(0)
                                     .on_press(Message::StopManaging(id))
                                     .into(),
@@ -331,7 +331,7 @@ impl Rustyard {
                         } else {
                             can_auto.then(|| {
                                 checkbox(auto)
-                                    .label("Auto-update")
+                                    .label("自动更新")
                                     .text_size(12.5)
                                     .on_toggle(move |on| Message::AutoUpdate(id.clone(), on))
                                     .into()
@@ -351,14 +351,14 @@ impl Rustyard {
                     actions = actions.push(slot(
                         UPDATE_SLOT,
                         (update.is_some() || package).then(|| {
-                            small("Update", if package { style::secondary } else { style::primary })
+                            small("更新", if package { style::secondary } else { style::primary })
                                 .on_press(Message::Install(vec![r.id.clone()], Intent::Update))
                                 .into()
                         }),
                     ));
                     actions = actions
-                        .push(small("Open", style::secondary).on_press(Message::Launch(r.id.clone())))
-                        .push(small("Uninstall", style::quiet).on_press(Message::AskUninstall(r.id.clone())));
+                        .push(small("打开", style::secondary).on_press(Message::Launch(r.id.clone())))
+                        .push(small("卸载", style::quiet).on_press(Message::AskUninstall(r.id.clone())));
                 }
             }
             let mut name = row![
@@ -370,12 +370,12 @@ impl Rustyard {
             .spacing(10)
             .align_y(Alignment::Center);
             if let Some(u) = update {
-                name = name.push(pill(format!("{} available", version::display(&u.latest)), Tone::Rust));
+                name = name.push(pill(format!("{} 个可用", version::display(&u.latest)), Tone::Rust));
             }
             let checked = match r.verification {
                 Verification::PackageManager => None,
-                v if v.is_verified() => Some("Verified"),
-                _ => Some("Unverified"),
+                v if v.is_verified() => Some("已验证"),
+                _ => Some("未验证"),
             };
             let how = rich_text![
                 span::<(), _>(r.method.label()),
@@ -397,8 +397,8 @@ impl Rustyard {
                         self.index
                             .block(&r.id, Some(&r.version), r.sha256.as_deref())
                             .map(|b| row![
-                                badge("Pulled from Rustyard", Tone::Danger),
-                                text(format!("{} Uninstall it.", b.reason)).size(12),
+                                badge("已被 Rustyard 下架", Tone::Danger),
+                                text(format!("{} 将其卸载。", b.reason)).size(12),
                             ]
                             .spacing(8)
                             .align_y(Alignment::Center)),
@@ -421,12 +421,12 @@ impl Rustyard {
             col = col.push(
                 row![
                     muted(format!(
-                        "Terminal programs are in {}, which is not on your PATH.",
+                        "终端程序位于 {}，但尚未加入 PATH。",
                         self.paths.bin.display()
                     ))
                     .size(13)
                     .width(FILL),
-                    small("Add to PATH", style::secondary).on_press(Message::AddPath)
+                    small("添加到 PATH", style::secondary).on_press(Message::AddPath)
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center),
@@ -437,7 +437,7 @@ impl Rustyard {
         } else if self.receipts.iter().any(|r| !r.executables.is_empty()) {
             col = col.push(
                 faint(format!(
-                    "Command-line tools are on your PATH in {}.",
+                    "命令行工具位于 {}，已加入 PATH。",
                     self.paths.bin.display()
                 ))
                 .size(12.5),

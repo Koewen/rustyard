@@ -44,33 +44,33 @@ impl Rustyard {
         };
         column![
             heading(
-                "Oxidize your app",
-                "Rewrite a tool you made in Rust, then put it in front of everyone looking for a faster one."
+                "把你的应用迁移到 Rust",
+                "用 Rust 重写你做的工具，展示给所有寻找更快替代方案的人。"
             ),
             column![
-                caps("1 · Port it to Rust"),
-                muted("Rust Anything is a third-party, open-source (MIT) tool. It records how your current program behaves, replays the same inputs against the Rust port and shows where the two differ, so you can rewrite piece by piece. It runs locally with no account. Rustyard does not vouch for it; read what it does before running it.")
+                caps("1 · 移植到 Rust"),
+                muted("Rust Anything 是第三方开源工具（MIT）。它录制现有程序的行为，用相同输入回放 Rust 移植版并展示差异，便于逐步重写。它在本机运行且无需账号。Rustyard 不为其背书，运行前请阅读它的说明。")
                     .size(13.5),
                 code(&["cargo install rust-anything", "rust-anything doctor", "rust-anything analyze ."]),
-                muted("`analyze` ranks what to port first. Your coding agent writes the Rust; `diff` and `gate` check it against the recording. A pass covers only the inputs that were tested.").size(13.5),
-                link("Rust Anything on GitHub", RUST_ANYTHING),
+                muted("`analyze` 会排出优先移植顺序；你的编码代理编写 Rust，`diff` 和 `gate` 会对照录制结果检查。通过仅覆盖测试过的输入。").size(13.5),
+                link("GitHub 上的 Rust Anything", RUST_ANYTHING),
             ]
             .spacing(12),
             column![
-                caps("2 · List it on Rustyard"),
+                caps("2 · 收录到 Rustyard"),
                 Space::new().height(10),
                 hairline(),
-                step("1", "Publish releases", "A public GitHub repository, mostly Rust, with prebuilt downloads (zip or tar.gz per platform) on each release. Add a SHA-256 checksum file so installs show as verified.", None),
-                step("2", "Write a manifest", "A few lines of TOML in registry/apps/<id>.toml. No scripts: Rustyard only downloads and unpacks.", Some(code(&[
+                step("1", "发布 Release", "一个公开的 GitHub 仓库，主要使用 Rust，每次发布为各平台提供预构建包（zip 或 tar.gz）。添加 SHA-256 校验文件后，安装会显示为已验证。", None),
+                step("2", "编写清单", "只需在 registry/apps/<id>.toml 写几行 TOML，无需脚本：Rustyard 只负责下载和解压。", Some(code(&[
                     "name = \"mytool\"",
                     "repository = \"https://github.com/you/mytool\"",
                     "category = \"terminal\"",
                     "alternatives_to = [\"grep\"]",
                 ]))),
-                step("3", "Check it locally", "The registry tool resolves your latest release on all six platforms and tells you what is missing.", Some(code(&["rustyard-registry validate registry"]))),
-                step("4", "Open a pull request", "Once merged, the registry build picks it up and every Rustyard sees it on the next sync.", None),
+                step("3", "在本机检查", "软件源工具会解析全部六个平台的最新版本，并提示缺少什么。", Some(code(&["rustyard-registry validate registry"]))),
+                step("4", "提交 Pull Request", "合并后，软件源构建会收录它，所有 Rustyard 将在下次同步时看到。", None),
             ],
-            link("Contribution guide", CONTRIBUTING),
+            link("贡献指南", CONTRIBUTING),
         ]
         .spacing(22)
         .into()
@@ -81,7 +81,7 @@ impl Rustyard {
         let mut top = row![
             container(heading(
                 self.oxidize_label(),
-                "Programs on this computer that have a Rust version, and what each would swap in."
+                "本机已有 Rust 版本的程序，以及各自可替换的旧程序。"
             ))
             .width(FILL),
         ]
@@ -89,7 +89,7 @@ impl Rustyard {
         .align_y(Alignment::End);
         top = top.push(
             button(
-                text("Walk me through it")
+                text("带我操作")
                     .size(13.5)
                     .font(style::MEDIUM)
                     .align_y(Alignment::Center),
@@ -102,7 +102,7 @@ impl Rustyard {
         if scanned {
             top = top.push(
                 button(
-                    text("Scan again")
+                    text("重新扫描")
                         .size(13.5)
                         .font(style::MEDIUM)
                         .align_y(Alignment::Center),
@@ -126,11 +126,11 @@ impl Rustyard {
             return col
                 .push(panel(
                     row![
-                        muted("Find the programs you use that have a Rust alternative.")
+                        muted("找出你常用且已有 Rust 替代版本的程序。")
                             .size(14)
                             .width(FILL),
                         button(
-                            text("Scan this computer")
+                            text("扫描本机")
                                 .size(13.5)
                                 .font(style::MEDIUM)
                                 .align_y(Alignment::Center)
@@ -148,7 +148,7 @@ impl Rustyard {
         if found.is_empty() {
             return col
                 .push(panel(
-                    muted("None of the programs the registry knows about are on this computer.").size(14),
+                    muted("软件源记录的程序均不在本机上。").size(14),
                 ))
                 .into();
         }
@@ -178,16 +178,16 @@ impl Rustyard {
                 .spacing(10)
                 .align_y(Alignment::Center);
                 if installed || self.unmanaged(id).is_some() {
-                    name = name.push(badge("Installed", Tone::Patina));
+                    name = name.push(badge("已安装", Tone::Patina));
                 }
                 let mut info = column![name.wrap().vertical_spacing(4)].spacing(2).width(FILL);
                 if let Some(n) = notes {
                     info = info.push(muted(n.clone()).size(13));
                 }
                 let trailing: Element<'_, Message> = if !available {
-                    faint(format!("Not for {}", os.label())).size(12.5).into()
+                    faint(format!("不适用于 {}", os.label())).size(12.5).into()
                 } else {
-                    button(text("Details").size(13).font(style::SEMIBOLD))
+                    button(text("详情").size(13).font(style::SEMIBOLD))
                         .padding(0)
                         .style(style::link)
                         .on_press(Message::Open(id.clone()))
@@ -212,8 +212,8 @@ impl Rustyard {
             let partial: Vec<&App> = f.partial.iter().filter_map(|id| self.index.app(id)).collect();
             if !partial.is_empty() {
                 let mut also = row![
-                    pill("Partly Rust", Tone::Rust),
-                    muted("Also partly written in Rust:").size(12.5)
+                    pill("部分使用 Rust", Tone::Rust),
+                    muted("也部分使用 Rust 编写：").size(12.5)
                 ]
                 .spacing(4)
                 .align_y(Alignment::Center);
@@ -268,17 +268,17 @@ impl Rustyard {
         }
         let choice = |intent| Some(Message::Install(ids.clone(), intent));
         let summary = if n == 1 {
-            text("1 alternative picked").size(14).font(style::SEMIBOLD)
+            text("已选 1 个替代方案").size(14).font(style::SEMIBOLD)
         } else {
-            text(format!("{n} alternatives picked")).size(14).font(style::SEMIBOLD)
+            text(format!("已选 {n} 个替代方案")).size(14).font(style::SEMIBOLD)
         };
         let content = row![
             summary,
-            faint("Replace makes the old name open the Rust one. Install copy keeps both side by side.")
+            faint("“替换”会让旧名称打开 Rust 版本；“安装副本”则两者并存。")
                 .size(12.5)
                 .width(FILL),
             button(
-                text("Install copy")
+                text("安装副本")
                     .size(13.5)
                     .font(style::MEDIUM)
                     .align_y(Alignment::Center)

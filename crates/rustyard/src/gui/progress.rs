@@ -74,17 +74,17 @@ impl Step {
 
     fn words(&self) -> String {
         match self {
-            Step::Waiting => "Waiting".into(),
-            Step::Download(Some(f)) if *f >= 1.0 => "Downloaded".into(),
-            Step::Download(Some(f)) => format!("Downloading {:.0}%", f * 100.0),
-            Step::Download(None) => "Downloading…".into(),
-            Step::Verify => "Verifying…".into(),
-            Step::Install => "Installing…".into(),
-            Step::Run(Doing { fraction: Some(f), .. }) => format!("Running {:.0}%", f * 100.0),
-            Step::Run(_) => "Running…".into(),
-            Step::Rename => "Taking over names…".into(),
-            Step::Done(_) => "Done ✓".into(),
-            Step::Failed(_) => "Failed".into(),
+            Step::Waiting => "等待中".into(),
+            Step::Download(Some(f)) if *f >= 1.0 => "已下载".into(),
+            Step::Download(Some(f)) => format!("正在下载 {:.0}%", f * 100.0),
+            Step::Download(None) => "正在下载…".into(),
+            Step::Verify => "正在校验…".into(),
+            Step::Install => "正在安装…".into(),
+            Step::Run(Doing { fraction: Some(f), .. }) => format!("正在运行 {:.0}%", f * 100.0),
+            Step::Run(_) => "正在运行…".into(),
+            Step::Rename => "正在接管名称…".into(),
+            Step::Done(_) => "完成 ✓".into(),
+            Step::Failed(_) => "失败".into(),
         }
     }
 }
@@ -156,23 +156,23 @@ impl Run {
         if self.summary.is_some() {
             let done = if self.update { "updated" } else { "installed" };
             return match (one, failed) {
-                (Some(name), 0) => format!("{name} is {done}"),
-                (Some(name), _) => format!("{name} was not {done}"),
-                (None, 0) => format!("{n} apps {done}"),
-                (None, f) => format!("{} of {n} {done}", n - f),
+                (Some(name), 0) => format!("{name} {done}"),
+                (Some(name), _) => format!("{name} 未能{done}"),
+                (None, 0) => format!("{n} 个应用{done}"),
+                (None, f) => format!("{} / {n} {done}", n - f),
             };
         }
         let verb = if self.update {
-            "Updating"
+            "正在更新"
         } else if self.replacing {
-            "Replacing"
+            "正在替换"
         } else {
-            "Installing"
+            "正在安装"
         };
         match (one, self.replacing) {
             (Some(name), _) => format!("{verb} {name}"),
-            (None, true) => format!("{verb} {n} tools"),
-            (None, false) => format!("{verb} {n} apps"),
+            (None, true) => format!("{verb} {n} 个工具"),
+            (None, false) => format!("{verb} {n} 个应用"),
         }
     }
 }
@@ -218,7 +218,7 @@ impl Rustyard {
             head = head.push(
                 row![
                     container(bar(run.share(), 6.0)).width(FILL),
-                    muted(format!("{} of {n}", (over + 1).min(n))).size(12),
+                    muted(format!("{} / {n}", (over + 1).min(n))).size(12),
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center),
@@ -288,12 +288,12 @@ impl Rustyard {
             }
         }
         let action = if finished {
-            button(text("Done").size(13))
+            button(text("完成").size(13))
                 .padding([6, 18])
                 .style(style::primary)
                 .on_press(Message::CloseRun)
         } else {
-            button(text("Hide").size(13))
+            button(text("隐藏").size(13))
                 .padding([6, 14])
                 .style(style::secondary)
                 .on_press(Message::HideRun)

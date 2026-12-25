@@ -12,9 +12,9 @@ impl Rustyard {
         };
         let segments = container(
             row![
-                segment("System", ThemeChoice::System),
-                segment("Dark", ThemeChoice::Dark),
-                segment("Light", ThemeChoice::Light)
+                segment("跟随系统", ThemeChoice::System),
+                segment("深色", ThemeChoice::Dark),
+                segment("浅色", ThemeChoice::Light)
             ]
             .spacing(2),
         )
@@ -41,9 +41,9 @@ impl Rustyard {
             labels.join(", ")
         };
         let path_control: Element<'static, Message> = if pathenv::bin_on_path(&self.paths) {
-            badge("On PATH", Tone::Patina)
+            badge("已在 PATH", Tone::Patina)
         } else {
-            button(text("Add to PATH").size(13))
+            button(text("添加到 PATH").size(13))
                 .padding([6, 14])
                 .style(style::secondary)
                 .on_press(Message::AddPath)
@@ -55,16 +55,16 @@ impl Rustyard {
         }
         let start_menu = self.start_menu.map(|state| {
             let (what, action) = match state {
-                Own::Missing | Own::Broken => ("Rustyard is not in the Start menu.", Some(("Add to Start menu", true))),
-                Own::Here => ("Rustyard is in the Start menu.", Some(("Remove", false))),
+                Own::Missing | Own::Broken => ("Rustyard 不在开始菜单中。", Some(("添加到开始菜单", true))),
+                Own::Here => ("Rustyard 已在开始菜单中。", Some(("移除", false))),
                 Own::Elsewhere => (
-                    "The Start menu opens another copy of Rustyard.",
-                    Some(("Use this copy", true)),
+                    "开始菜单打开的是另一个 Rustyard 副本。",
+                    Some(("使用此副本", true)),
                 ),
-                Own::Scoop => ("Scoop put Rustyard in the Start menu, under Scoop Apps.", None),
+                Own::Scoop => ("Scoop 已将 Rustyard 放在开始菜单的 Scoop Apps 下。", None),
             };
             setting(
-                "Start menu".into(),
+                "开始菜单".into(),
                 vec![muted(what).size(12)],
                 action.map(|(label, on)| {
                     button(text(label).size(13))
@@ -89,23 +89,23 @@ impl Rustyard {
                 .style(style::segment(chosen))
                 .on_press(Message::InstallWith(to))
         };
-        let mut ways = row![way("Direct download", None)].spacing(2);
+        let mut ways = row![way("直接下载", None)].spacing(2);
         for m in tools {
             ways = ways.push(way(m.label(), Some(m)));
         }
         let about = match (choice, missing) {
-            (None, _) => "Rustyard downloads from the project itself, and checks the file when there is a checksum to check it against.".to_string(),
-            (_, Some(m)) => format!("{} is not on this computer, so apps are downloaded directly.", m.label()),
+            (None, _) => "Rustyard 直接从项目下载；如有校验和，会校验文件。".to_string(),
+            (_, Some(m)) => format!("本机未安装 {}，因此应用会直接下载。", m.label()),
             (Some(m), _) => format!(
-                "{0} does the download and any checks, not Rustyard. If {0} does not have an app, it is downloaded directly; Rustyard tells you before it installs.{1}",
+                "{0} 负责下载和校验，而不是 Rustyard。若 {0} 没有该应用，则改为直接下载；Rustyard 安装前会提示你。{1}",
                 m.label(),
-                if m == Manager::Cargo { " Cargo builds apps from source, which is slow." } else { "" }
+                if m == Manager::Cargo { " Cargo 会从源码构建应用，速度较慢。" } else { "" }
             ),
         };
         let install_with = column![
             setting(
-                "Install new apps with".into(),
-                vec![muted(format!("{about} Apps you already have are not changed.")).size(12)],
+                "新应用安装方式".into(),
+                vec![muted(format!("{about} 已安装的应用不会被更改。")).size(12)],
                 None,
             ),
             container(ways.wrap()).padding(3).style(style::segments),
@@ -114,10 +114,10 @@ impl Rustyard {
         let mut installation = vec![
             install_with.into(),
             setting(
-                "Use package managers on this computer".into(),
+                "使用本机上的包管理器".into(),
                 vec![
                     muted(format!(
-                        "When no direct download fits. Found: {managers}. Rustyard never installs a package manager."
+                        "无法直接下载时使用。已找到：{managers}。Rustyard 从不安装包管理器。"
                     ))
                     .size(12),
                 ],
@@ -127,14 +127,14 @@ impl Rustyard {
                         .into(),
                 ),
             ),
-            setting("Install location".into(), path_notes, Some(path_control)),
+            setting("安装位置".into(), path_notes, Some(path_control)),
         ];
         installation.extend(start_menu);
         let auto_update: Element<'static, Message> = match self.own_managed() {
-            Some(m) => setting("Updates".into(), vec![muted(m.sentence()).size(12)], None),
+            Some(m) => setting("更新".into(), vec![muted(m.sentence()).size(12)], None),
             None => setting(
-                "Update Rustyard automatically".into(),
-                vec![muted("Installs new versions of Rustyard when they come out.").size(12)],
+                "自动更新 Rustyard".into(),
+                vec![muted("Rustyard 发布新版本时自动安装。").size(12)],
                 Some(
                     checkbox(self.config.auto_update.contains(self_update::ID))
                         .on_toggle(|on| Message::AutoUpdate(self_update::ID.into(), on))
@@ -144,19 +144,19 @@ impl Rustyard {
         };
         column![
             heading(
-                "Settings",
-                "Rustyard has no accounts, no telemetry and no background service."
+                "设置",
+                "Rustyard 无账号、无遥测、无后台服务。"
             ),
             Space::new().height(4),
-            caps("Appearance"),
-            group(vec![setting("Theme".into(), vec![], Some(segments.into()))]),
+            caps("外观"),
+            group(vec![setting("主题".into(), vec![], Some(segments.into()))]),
             Space::new().height(4),
-            caps("Oxidize"),
+            caps("Rust 替换"),
             group(vec![setting(
-                "Walk through Oxidize again".into(),
-                vec![muted("Look for programs here with a Rust version, and pick which to swap in.").size(12)],
+                "重新体验 Rust 替换向导".into(),
+                vec![muted("查找本机有 Rust 替代版本的程序，并选择要替换的项目。").size(12)],
                 Some(
-                    button(text("Start").size(13))
+                    button(text("开始").size(13))
                         .padding([6, 14])
                         .style(style::secondary)
                         .on_press(Message::Onboard(onboard::Act::Open))
@@ -164,15 +164,15 @@ impl Rustyard {
                 ),
             )]),
             Space::new().height(4),
-            caps("Installation"),
+            caps("安装"),
             group(installation),
             Space::new().height(4),
-            caps("Registry"),
+            caps("软件源"),
             group(vec![setting(
-                format!("{} applications", self.index.apps.len()),
+                format!("{} 个应用", self.index.apps.len()),
                 vec![
                     muted(format!(
-                        "{}, generated {}",
+                        "{}，生成于 {}",
                         capitalize(&self.sync_status),
                         dates::day(&self.index.generated_at).as_deref().unwrap_or("–")
                     ))
@@ -180,7 +180,7 @@ impl Rustyard {
                     faint(self.config.registry_url.clone()).size(11).font(style::MONO),
                 ],
                 Some(
-                    button(text(if self.syncing { "Syncing…" } else { "Sync now" }).size(13))
+                    button(text(if self.syncing { "正在同步…" } else { "立即同步" }).size(13))
                         .padding([6, 14])
                         .style(style::secondary)
                         .on_press_maybe((!self.syncing).then_some(Message::Sync))
@@ -188,14 +188,14 @@ impl Rustyard {
                 ),
             )]),
             Space::new().height(4),
-            caps("About"),
+            caps("关于"),
             group(vec![
                 auto_update,
                 setting(
-                    "Made a Rust app?".into(),
-                    vec![muted("Port your tool to Rust and list it in Rustyard.").size(12)],
+                    "做了个 Rust 应用？".into(),
+                    vec![muted("把你的工具移植到 Rust 并收录到 Rustyard。").size(12)],
                     Some(
-                        button(text("How to list your app \u{2192}").size(13).font(style::SEMIBOLD))
+                        button(text("如何收录你的应用 →").size(13).font(style::SEMIBOLD))
                             .padding(0)
                             .style(style::link)
                             .on_press(Message::Nav(Page::Port))
@@ -203,10 +203,10 @@ impl Rustyard {
                     ),
                 ),
                 setting(
-                    "Questions or ideas?".into(),
-                    vec![muted("Get help, suggest apps or just chat with us and other users.").size(12)],
+                    "有问题或建议？".into(),
+                    vec![muted("获取帮助、推荐应用，或与其他用户交流。").size(12)],
                     Some(
-                        button(text("Join our Discord \u{2192}").size(13).font(style::SEMIBOLD))
+                        button(text("加入我们的 Discord →").size(13).font(style::SEMIBOLD))
                             .padding(0)
                             .style(style::link)
                             .on_press(Message::Url(DISCORD.to_string()))
@@ -216,7 +216,7 @@ impl Rustyard {
                 setting(
                     format!("Rustyard {VERSION}"),
                     vec![
-                        muted(format!("MIT license · {}", self.host.platform)).size(12),
+                        muted(format!("MIT 许可证 · {}", self.host.platform)).size(12),
                         faint(self.paths.data.display().to_string()).size(11).font(style::MONO),
                         // EXTERNAL: CC-BY 4.0 asks for credit where the logo is distributed.
                         faint(
@@ -224,9 +224,9 @@ impl Rustyard {
                              Rustyard is not affiliated with or endorsed by the Rust Foundation."
                         )
                         .size(11),
-                        faint("Geist and Geist Mono by Vercel, SIL Open Font License 1.1.").size(11),
+                        faint("Vercel 的 Geist 与 Geist Mono 字体，SIL Open Font License 1.1。").size(11),
                     ],
-                    Some(star("Star Rustyard", REPO).into()),
+                    Some(star("给 Rustyard 加星", REPO).into()),
                 ),
                 self.credits(),
             ]),
@@ -243,7 +243,7 @@ impl Rustyard {
                 .on_press(Message::Url(url.into()))
         };
         let mut people = column![
-            text("Made by").size(14.5).font(style::SEMIBOLD),
+            text("作者").size(14.5).font(style::SEMIBOLD),
             muted(credits::summary()).size(12)
         ]
         .spacing(6);

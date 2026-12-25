@@ -111,17 +111,17 @@ impl Format {
 
     pub fn label(self) -> &'static str {
         match self {
-            Format::Zip => "ZIP archive",
-            Format::TarGz => "tar.gz archive",
-            Format::TarXz => "tar.xz archive",
-            Format::Binary => "standalone executable",
+            Format::Zip => "ZIP 压缩包",
+            Format::TarGz => "tar.gz 压缩包",
+            Format::TarXz => "tar.xz 压缩包",
+            Format::Binary => "独立可执行文件",
             Format::AppImage => "AppImage",
-            Format::Dmg => "disk image (DMG)",
-            Format::Pkg => "macOS installer package",
-            Format::Msi => "Windows Installer (MSI)",
-            Format::Installer => "Windows setup program",
-            Format::Deb => "Debian package",
-            Format::Rpm => "RPM package",
+            Format::Dmg => "磁盘映像 (DMG)",
+            Format::Pkg => "macOS 安装包",
+            Format::Msi => "Windows 安装程序 (MSI)",
+            Format::Installer => "Windows 安装程序",
+            Format::Deb => "Debian 软件包",
+            Format::Rpm => "RPM 软件包",
         }
     }
 

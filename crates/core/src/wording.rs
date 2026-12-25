@@ -2,11 +2,11 @@ use crate::api::Coverage;
 use crate::registry::Index;
 
 pub fn and_list<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
-    joined(items, "and")
+    joined(items, "和")
 }
 
 pub fn or_list<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
-    joined(items, "or")
+    joined(items, "或")
 }
 
 fn joined<'a>(items: impl IntoIterator<Item = &'a str>, word: &str) -> String {
@@ -14,7 +14,7 @@ fn joined<'a>(items: impl IntoIterator<Item = &'a str>, word: &str) -> String {
     match items.as_slice() {
         [] => String::new(),
         [one] => one.to_string(),
-        [rest @ .., last] => format!("{} {word} {last}", rest.join(", ")),
+        [rest @ .., last] => format!("{} {word} {last}", rest.join("、")),
     }
 }
 
@@ -37,22 +37,21 @@ pub fn coverage_note(index: &Index, c: &Coverage, count: bool) -> String {
     let has = c.has.len() + c.partly.len();
     let mut parts = Vec::new();
     if count && has > 0 {
-        let plural = if asked == 1 { "" } else { "s" };
-        parts.push(format!("{has} of {asked} feature{plural}"));
+        parts.push(format!("{has} / {asked} 项功能"));
     }
     if !c.partly.is_empty() {
-        parts.push(format!("{} partly", list(&c.partly)));
+        parts.push(format!("{} 部分支持", list(&c.partly)));
     }
     if !c.lacks.is_empty() {
-        parts.push(format!("lacks {}", list(&c.lacks)));
+        parts.push(format!("缺少 {}", list(&c.lacks)));
     }
     if !c.planned.is_empty() {
-        parts.push(format!("{} planned", list(&c.planned)));
+        parts.push(format!("{} 计划中", list(&c.planned)));
     }
     if !c.unknown.is_empty() {
-        parts.push(format!("{} unknown", list(&c.unknown)));
+        parts.push(format!("{} 未知", list(&c.unknown)));
     }
-    parts.join(", ")
+    parts.join("，")
 }
 
 /// The line about apps no claim speaks of for a needed feature.
@@ -62,36 +61,33 @@ pub fn coverage_note(index: &Index, c: &Coverage, count: bool) -> String {
 /// no claim yet for Split panes: unknown, not missing." When `shown` is true
 /// they are in the list: "21 of these apps have no claim yet for ...".
 /// `None` when there are none.
-pub fn unknown_line(index: &Index, need: &[String], unknown: usize, listed: usize, shown: bool) -> Option<String> {
+pub fn unknown_line(index: &Index, need: &[String], unknown: usize, _listed: usize, shown: bool) -> Option<String> {
     if unknown == 0 || need.is_empty() {
         return None;
     }
     let features = feature_names(index, need, |v| or_list(v));
     let apps = match (shown, unknown) {
-        (true, 1) => "1 of these apps has".to_string(),
-        (true, n) => format!("{n} of these apps have"),
-        (false, n) => {
-            let more = if listed == 0 { "" } else { " more" };
-            match n {
-                1 => format!("1{more} app has"),
-                n => format!("{n}{more} apps have"),
-            }
-        }
+        (true, 1) => "其中 1 个应用".to_string(),
+        (true, n) => format!("其中 {n} 个应用"),
+        (false, n) => match n {
+            1 => "另有 1 个应用".to_string(),
+            n => format!("另有 {n} 个应用"),
+        },
     };
-    Some(format!("{apps} no claim yet for {features}: unknown, not missing."))
+    Some(format!("{apps}尚无 {features} 的功能声明：未知，并非不支持。"))
 }
 
-pub fn show_unknown(unknown: usize) -> &'static str {
-    if unknown == 1 { "Show it too" } else { "Show them too" }
+pub fn show_unknown(_unknown: usize) -> &'static str {
+    "也显示"
 }
 
-pub fn hide_unknown(unknown: usize) -> &'static str {
-    if unknown == 1 { "Hide it" } else { "Hide them" }
+pub fn hide_unknown(_unknown: usize) -> &'static str {
+    "隐藏"
 }
 
 pub fn too_many_features() -> String {
     format!(
-        "At most {} features at a time. Release one to pick this.",
+        "一次最多选择 {} 项功能，请先取消一项再选。",
         crate::search::MOST_FEATURES
     )
 }
@@ -100,8 +96,8 @@ pub fn too_many_features() -> String {
 pub fn nothing_known(index: &Index, need: &[String], narrowed: bool) -> String {
     let needed = feature_names(index, need, |v| and_list(v));
     match narrowed {
-        false => format!("No app is known to have {needed}."),
-        true => format!("No app known to have {needed} matches this search."),
+        false => format!("没有已知具备 {needed} 的应用。"),
+        true => format!("没有已知具备 {needed} 且符合当前搜索的应用。"),
     }
 }
 

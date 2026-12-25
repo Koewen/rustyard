@@ -108,12 +108,12 @@ impl Answer {
     pub fn what_went_wrong(&self, error: &str) -> String {
         if self.get() == State::Installed {
             return format!(
-                "Rustyard is installed, but its setup stopped unexpectedly. You can open Rustyard from the Start menu.\n\n{error}"
+                "Rustyard 已安装，但安装程序意外停止。你可以从开始菜单打开 Rustyard。\n\n{error}"
             );
         }
         let install = self.error.lock().unwrap_or_else(|p| p.into_inner());
         let why = if install.is_empty() { error } else { &install };
-        format!("Rustyard could not be installed.\n\n{why}")
+        format!("无法安装 Rustyard。\n\n{why}")
     }
 }
 
@@ -166,7 +166,7 @@ pub fn run(paths: Paths, answer: Arc<Answer>, own_backend: bool) -> Result<(), S
         .fold(iced::application(boot, Setup::update, Setup::view), |app, font| {
             app.font(font)
         })
-        .title(|_: &Setup| "Rustyard Setup".to_string())
+        .title(|_: &Setup| "Rustyard 安装程序".to_string())
         .default_font(style::UI)
         .theme(Setup::theme)
         .subscription(Setup::subscription)
@@ -273,7 +273,7 @@ fn on_thread<T: Send + 'static>(work: impl FnOnce() -> Result<T, String> + Send 
         let (tx, rx) = iced::futures::channel::oneshot::channel();
         std::thread::spawn(move || tx.send(work()));
         rx.await
-            .unwrap_or_else(|_| Err("The setup stopped unexpectedly.".into()))
+            .unwrap_or_else(|_| Err("安装程序意外停止。".into()))
     })
 }
 
@@ -404,32 +404,32 @@ impl Setup {
         let folder = || {
             let path = self.paths.own_home.display().to_string();
             let path = text(path).font(style::MONO).wrapping(text::Wrapping::Glyph);
-            column![faint("Folder").size(12).font(style::MEDIUM), detail(path)].spacing(6)
+            column![faint("文件夹").size(12).font(style::MEDIUM), detail(path)].spacing(6)
         };
         let why = |e: &'_ String| detail(text(e.clone()).wrapping(text::Wrapping::WordOrGlyph));
         let (title, middle, primary) = match &self.stage {
             Stage::Ask => (
-                "Install Rustyard",
+                "安装 Rustyard",
                 column![words(muted(ASK).size(14)), folder()],
-                Some(("Cancel", "Install", Message::Install)),
+                Some(("取消", "安装", Message::Install)),
             ),
             Stage::Installing { since } => {
                 let phase = (self.now.saturating_duration_since(*since).as_secs_f32() / 1.4).fract();
                 let bar = container(progress::sweep(phase)).padding(Padding::ZERO.top(10));
-                ("Installing Rustyard", column![words(bar), folder()], None)
+                ("正在安装 Rustyard", column![words(bar), folder()], None)
             }
             Stage::Done { error, .. } => {
                 let said = if error.is_some() { NOT_OPENED } else { DONE };
                 (
-                    "Rustyard is installed",
+                    "Rustyard 已安装",
                     column![words(muted(said).size(14)), error.as_ref().map(why)],
-                    Some(("Close", "Open Rustyard", Message::Open)),
+                    Some(("关闭", "打开 Rustyard", Message::Open)),
                 )
             }
             Stage::Failed(e) => (
-                "Rustyard could not be installed",
+                "无法安装 Rustyard",
                 column![Space::new().height(4), why(e)],
-                Some(("Close", "Try again", Message::Install)),
+                Some(("关闭", "重试", Message::Install)),
             ),
         };
         let heading = text(title)
@@ -495,9 +495,9 @@ impl Setup {
 }
 
 const ASK: &str =
-    "The app store for programs written in Rust. It installs for your user only and needs no administrator rights.";
-const DONE: &str = "You can open it from the Start menu at any time.";
-const NOT_OPENED: &str = "Rustyard is installed, but could not be opened. Open it from the Start menu.";
+    "Rust 程序的应用商店。仅为当前用户安装，无需管理员权限。";
+const DONE: &str = "你可以随时从开始菜单打开它。";
+const NOT_OPENED: &str = "Rustyard 已安装但无法打开，请从开始菜单启动。";
 
 const SECONDARY: &str = "setup-secondary";
 const PRIMARY: &str = "setup-primary";

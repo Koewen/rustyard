@@ -11,11 +11,11 @@ impl Rustyard {
         takeovers: Takeovers,
         watch: bool,
     ) -> Task<Message> {
-        let label = if update { "Updating…" } else { "Installing…" };
+        let label = if update { "正在更新…" } else { "正在安装…" };
         let (running, plans): (Vec<Plan>, Vec<Plan>) = plans.into_iter().partition(|p| self.busy.contains_key(&p.id));
         if !running.is_empty() {
             let names: Vec<&str> = running.iter().map(|p| p.name.as_str()).collect();
-            self.notify(format!("Already in progress: {}.", names.join(", ")), false);
+            self.notify(format!("已在进行中：{}。", names.join(", ")), false);
         }
         let jobs: Vec<(Plan, App, Option<takeover::Names>)> = plans
             .into_iter()
@@ -34,7 +34,7 @@ impl Rustyard {
         }
         for (p, ..) in &jobs {
             self.busy
-                .insert(p.id.clone(), if p.adopts() { "Adding…" } else { label });
+                .insert(p.id.clone(), if p.adopts() { "正在添加…" } else { label });
             self.progress.remove(&p.id);
         }
         self.runs += 1;
@@ -99,7 +99,7 @@ impl Rustyard {
                     .iter()
                     .any(|(_, r)| r.as_ref().is_ok_and(|r| !r.executables.is_empty()));
             if let Some(Err(e)) = wants_path.then(|| pathenv::add_bin_to_path(&paths)) {
-                notes.insert(0, format!("Could not add Rustyard to your PATH: {e}"));
+                notes.insert(0, format!("无法将 Rustyard 添加到 PATH：{e}"));
             }
             let _ = tx.unbounded_send(Message::Done {
                 run,
@@ -152,7 +152,7 @@ impl Rustyard {
             return Task::none();
         }
         for a in &apps {
-            self.busy.insert(a.id().to_string(), "Preparing…");
+            self.busy.insert(a.id().to_string(), "正在准备…");
         }
         let ids: Vec<String> = apps.iter().map(|a| a.id().to_string()).collect();
         let plan = self.planner();
@@ -219,12 +219,12 @@ impl Rustyard {
 
     pub(super) fn save_config(&mut self) {
         if let Err(e) = self.config.save(&self.paths) {
-            self.notify(format!("Could not save settings: {e}"), true);
+            self.notify(format!("无法保存设置：{e}"), true);
         }
     }
 
     fn planned(&mut self, ids: &[String]) {
-        self.busy.retain(|id, s| *s != "Preparing…" || !ids.contains(id));
+        self.busy.retain(|id, s| *s != "正在准备…" || !ids.contains(id));
     }
 
     fn ask(&mut self, dialog: Dialog) -> Task<Message> {
@@ -283,7 +283,7 @@ impl Rustyard {
     fn started(&mut self, id: &str, label: &'static str) -> bool {
         if self.busy.contains_key(id) {
             let name = self.receipt(id).map_or(id, |r| r.name.as_str());
-            self.notify(format!("Already in progress: {name}."), false);
+            self.notify(format!("已在进行中：{name}。"), false);
             return false;
         }
         self.busy.insert(id.to_string(), label);
@@ -454,13 +454,13 @@ impl Rustyard {
                 if !held.is_empty() {
                     let names: Vec<&str> = held.iter().map(|p| p.name.as_str()).collect();
                     parts.push(format!(
-                        "{} can’t update on its own (not a verified portable download). Update it from My apps.",
+                        "{} 无法自行更新（不是已验证的便携版下载）。请在“我的应用”中更新。",
                         names.join(", ")
                     ));
                 }
                 if !errors.is_empty() {
                     let mut text = format!(
-                        "Could not prepare an automatic update: {}",
+                        "无法准备自动更新：{}",
                         errors
                             .iter()
                             .map(|e| e.trim_end().trim_end_matches('.'))
@@ -552,7 +552,7 @@ impl Rustyard {
                     return Task::none();
                 }
                 for a in &apps {
-                    self.busy.insert(a.id().to_string(), "Preparing…");
+                    self.busy.insert(a.id().to_string(), "正在准备…");
                 }
                 let ids: Vec<String> = apps.iter().map(|a| a.id().to_string()).collect();
                 let plan = self.planner();
@@ -610,7 +610,7 @@ impl Rustyard {
             }
             Message::Restore(id) => {
                 let paths = self.paths.clone();
-                self.busy.insert(id.clone(), "Restoring…");
+                self.busy.insert(id.clone(), "正在恢复…");
                 return work(
                     move || {
                         let r = replace::restore(&paths, &id).map_err(|e| e.to_string());
@@ -697,7 +697,7 @@ impl Rustyard {
                     let Some(app) = self.index.app(&id).cloned() else {
                         return self.show_next();
                     };
-                    if !self.started(&id, "Replacing…") {
+                    if !self.started(&id, "正在替换…") {
                         return self.show_next();
                     }
                     let paths = self.paths.clone();
@@ -711,7 +711,7 @@ impl Rustyard {
                     );
                 }
                 Some(Dialog::Uninstall(r)) => {
-                    if !self.started(&r.id, "Removing…") {
+                    if !self.started(&r.id, "正在移除…") {
                         return self.show_next();
                     }
                     let paths = self.paths.clone();
@@ -723,14 +723,14 @@ impl Rustyard {
                                     let mut msg = if out.partial {
                                         out.headline(&r.name)
                                     } else {
-                                        format!("{} was uninstalled.", r.name)
+                                        format!("{} 已卸载。", r.name)
                                     };
                                     if let Some(m) = out.message {
                                         msg = format!("{msg} {m}");
                                     }
                                     for k in out.kept {
                                         msg = format!(
-                                            "{msg} Left in place, because it is not Rustyard's: {}",
+                                            "{msg} 已保留原样，因为它不属于 Rustyard：{}",
                                             k.display()
                                         );
                                     }
@@ -779,7 +779,7 @@ impl Rustyard {
                     && self.unmanaged(&r.id).is_some()
                     && redirected(r).is_empty()
                 {
-                    line = format!("Rustyard now manages {}.", r.name);
+                    line = format!("Rustyard 现在管理 {}。", r.name);
                 }
                 self.receipts = receipts::load_all(&self.paths);
                 self.refresh_updates();
@@ -810,7 +810,7 @@ impl Rustyard {
                 let Some(r) = self.receipt(&id).cloned() else {
                     return Task::none();
                 };
-                if !self.started(&id, "Letting go…") {
+                if !self.started(&id, "正在解除管理…") {
                     return Task::none();
                 }
                 let paths = self.paths.clone();
@@ -848,7 +848,7 @@ impl Rustyard {
             Message::Url(u) => {
                 if !open_url(&u) {
                     self.notify(
-                        format!("No browser opened the link, so it was copied instead: {u}. Check your default browser in system settings."),
+                        format!("没有浏览器打开链接，已改为复制：{u}。请检查系统设置中的默认浏览器。"),
                         true,
                     );
                     return iced::clipboard::write(u);
@@ -888,7 +888,7 @@ impl Rustyard {
                         ]);
                     }
                     Ok(None) => {
-                        self.sync_status = "up to date".into();
+                        self.sync_status = "已是最新".into();
                         let checked = Task::batch([self.load_missing_icons(), self.ask_homebrew()]);
                         if !self.auto_updated {
                             self.auto_updated = true;
@@ -896,7 +896,7 @@ impl Rustyard {
                         }
                         return checked;
                     }
-                    Err(_) => self.sync_status = "offline, using cached".into(),
+                    Err(_) => self.sync_status = "离线，使用缓存".into(),
                 }
             }
             Message::Scan => {
@@ -996,7 +996,7 @@ impl Rustyard {
                     return iced::exit();
                 }
                 self.installable = false;
-                self.notify("Rustyard is installed. Open it from the Start menu.", false);
+                self.notify("Rustyard 已安装，请从开始菜单打开。", false);
             }
             Message::SelfInstalled(Err(e)) => self.notify(e, true),
             Message::UpdateSelf => return self.update_self(),
@@ -1020,7 +1020,7 @@ impl Rustyard {
                     Ok(()) => self.own_update = OwnUpdate::Done,
                     Err(_) => {
                         self.own_update = OwnUpdate::Idle;
-                        self.notify("Rustyard was not updated. My apps shows what went wrong.", true);
+                        self.notify("Rustyard 未更新。“我的应用”中显示了失败原因。", true);
                     }
                 }
             }
@@ -1028,16 +1028,16 @@ impl Rustyard {
                 let started = self.exe.as_ref().map(|exe| std::process::Command::new(exe).spawn());
                 match started {
                     Some(Ok(_)) => return iced::exit(),
-                    _ => self.notify("Rustyard could not restart. Close it and open it again.", true),
+                    _ => self.notify("Rustyard 无法重启，请关闭后重新打开。", true),
                 }
             }
             Message::StartMenuDone(r) => match r {
                 Ok(state) => {
                     self.start_menu = Some(state);
                     let done = match state {
-                        Own::Missing => "Rustyard is no longer in the Start menu.",
-                        Own::Scoop => "Rustyard's own entry is gone. Scoop's, under Scoop Apps, stays.",
-                        _ => "Rustyard is in the Start menu. Search for it there.",
+                        Own::Missing => "Rustyard 已从开始菜单移除。",
+                        Own::Scoop => "Rustyard 自身条目已移除，Scoop Apps 下的条目保留。",
+                        _ => "Rustyard 已在开始菜单中，可在那里搜索。",
                     };
                     self.notify(done, false);
                 }
@@ -1075,8 +1075,8 @@ fn after(r: &Receipt, app: &App) -> Option<String> {
         return Some(behind);
     }
     match &r.method {
-        Method::Assisted { .. } => Some("Finish the installation in the installer window.".into()),
-        Method::Package { manager, .. } => Some(format!("Installed with {}.", manager.label())),
+        Method::Assisted { .. } => Some("请在安装窗口中完成安装。".into()),
+        Method::Package { manager, .. } => Some(format!("已通过 {} 安装。", manager.label())),
         Method::Managed { .. } => None,
     }
 }
@@ -1099,10 +1099,10 @@ fn summary(
     let line = match (installed, failed) {
         ([r], []) if !update && !redirected(r).is_empty() => {
             let names = redirected(r);
-            format!("{} is {done}. Typing {} now opens it.", r.name, names.join(" or "))
+            format!("{} {done}。现在输入 {} 即可打开。", r.name, names.join(" 或 "))
         }
         ([r], []) if unchanged(r) => already_newest(r),
-        ([r], []) => format!("{} is {done}.", r.name),
+        ([r], []) => format!("{} {done}。", r.name),
         (_, []) => {
             let same: Vec<&str> = installed
                 .iter()
@@ -1110,15 +1110,15 @@ fn summary(
                 .map(|r| r.name.as_str())
                 .collect();
             match installed.len() - same.len() {
-                _ if same.is_empty() => format!("{} apps {done}.", installed.len()),
-                0 => format!("Nothing newer for {}.", same.join(", ")),
-                1 => format!("1 app {done}. Nothing newer for {}.", same.join(", ")),
-                n => format!("{n} apps {done}. Nothing newer for {}.", same.join(", ")),
+                _ if same.is_empty() => format!("{} 个应用{done}。", installed.len()),
+                0 => format!("{} 没有更新的版本。", same.join(", ")),
+                1 => format!("1 个应用{done}。{} 没有更新。", same.join(", ")),
+                n => format!("{n} 个应用{done}。{} 没有更新。", same.join(", ")),
             }
         }
-        ([], [(id, e)]) if total == 1 => format!("{id} was not {done}: {e}"),
+        ([], [(id, e)]) if total == 1 => format!("{id} 未能{done}：{e}"),
         _ => format!(
-            "{} of {total} {done}; {} failed.",
+            "已完成 {} / {total} {done}；{} 个失败。",
             installed.len(),
             failed.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>().join(", ")
         ),
@@ -1126,13 +1126,13 @@ fn summary(
     let mut hint = String::new();
     if terminal && !update {
         hint.push_str(if installed.len() == 1 {
-            " Open a new terminal to use it."
+            " 请打开新终端以生效。"
         } else {
-            " Open a new terminal to use them."
+            " 请打开新终端以生效。"
         });
     }
     if !assisted.is_empty() {
-        hint.push_str(&format!(" Finish {} in its installer window.", assisted.join(", ")));
+        hint.push_str(&format!(" 请在其安装窗口中完成 {}。", assisted.join(", ")));
     }
     (line, hint)
 }
@@ -1149,9 +1149,9 @@ fn already_newest(r: &Receipt) -> String {
     let current = version::titled(&r.name, &r.version);
     match &r.method {
         Method::Package { manager, .. } => {
-            format!("{current} is already the newest version {} has.", manager.label())
+            format!("{current} 已是 {} 提供的最新版本。", manager.label())
         }
-        _ => format!("{current} is already the newest version."),
+        _ => format!("{current} 已是最新版本。"),
     }
 }
 
@@ -1178,7 +1178,7 @@ fn take_over(
 }
 
 pub(super) fn short_blocked() -> String {
-    "PowerShell blocks profile scripts here, so the old names still open the old programs there.".into()
+    "此处的 PowerShell 阻止了配置文件脚本，因此在那个终端里旧名称仍打开旧程序。".into()
 }
 
 #[cfg(test)]

@@ -60,7 +60,7 @@ impl Row {
             names,
             recommended,
             choice: if installed { Choice::Redirect } else { recommended },
-            note: note.or_else(|| partial.then(|| "It covers only part of what the old program does.".into())),
+            note: note.or_else(|| partial.then(|| "它只覆盖旧程序的部分功能。".into())),
             alongside: !installed,
         }
     }

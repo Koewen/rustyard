@@ -128,20 +128,20 @@ fn big<'a>(
 
 fn pick_lead(drop_ins: usize, similar: usize) -> String {
     let similar_part = match similar {
-        1 => "The one below works differently, so it starts unticked.".to_string(),
-        n => format!("The {n} below work differently, so they start unticked."),
+        1 => "下面这个工作方式不同，因此默认不勾选。".to_string(),
+        n => format!("下面 {n} 个工作方式不同，因此默认不勾选。"),
     };
     match (drop_ins, similar) {
-        (0, _) => "None of these answer to the old names, so they start unticked. Pick what you like.".into(),
-        (1, 0) => "It answers to the old name, so nothing changes in how you work. It's ticked for you.".into(),
+        (0, _) => "这些程序都不响应旧名称，因此默认不勾选。按需选择。".into(),
+        (1, 0) => "它响应旧名称，你的使用习惯不变。已默认勾选。".into(),
         (_, 0) => {
-            "They all answer to the old names, so nothing changes in how you work. All are ticked for you.".into()
+            "它们都响应旧名称，你的使用习惯不变。已全部默认勾选。".into()
         }
         (1, _) => format!(
-            "The drop-in is ticked: it answers to the old name, so nothing changes in how you work. {similar_part} Pick what you like."
+            "可直接替代项已勾选：它响应旧名称，使用习惯不变。{similar_part} 按需选择。"
         ),
         (n, _) => format!(
-            "The {n} drop-ins are ticked: they answer to the old names, so nothing changes in how you work. {similar_part} Pick what you like."
+            "{n} 个可直接替代项已勾选：它们响应旧名称，使用习惯不变。{similar_part} 按需选择。"
         ),
     }
 }
@@ -322,8 +322,8 @@ impl Rustyard {
             );
         }
         let leave = match w.stage {
-            Stage::Welcome | Stage::Scan | Stage::Pick => Some("Skip, just browse"),
-            Stage::Oxidizing => Some("Continue in the background"),
+            Stage::Welcome | Stage::Scan | Stage::Pick => Some("跳过，先逛逛"),
+            Stage::Oxidizing => Some("在后台继续"),
             Stage::Done => None,
         };
         let skip = leave.map(|label| {
@@ -383,9 +383,9 @@ impl Rustyard {
         let theme = self.theme();
         let words = rise(t, 0.5, 0.7);
         let headline = rich_text![
-            span::<(), _>("Let’s ").color(faded(style::heading(&theme), words)),
+            span::<(), _>("让我们 ").color(faded(style::heading(&theme), words)),
             span("oxidize").color(faded(style::ORANGE, words)),
-            span(format!(" this {}.", self.machine())).color(faded(style::heading(&theme), words)),
+            span(format!(" 使用此 {}。", self.machine())).color(faded(style::heading(&theme), words)),
         ]
         .size(46)
         .font(style::SEMIBOLD)
@@ -402,8 +402,8 @@ impl Rustyard {
         .align_x(Alignment::Center);
         let buttons: Element<'_, Message> = if t > 1.0 {
             row![
-                big("Not now", style::MEDIUM, 22, style::secondary).on_press(Message::Onboard(Act::Skip)),
-                big("Start", style::SEMIBOLD, 34, style::primary).on_press(Message::Onboard(Act::Start)),
+                big("暂不", style::MEDIUM, 22, style::secondary).on_press(Message::Onboard(Act::Skip)),
+                big("开始", style::SEMIBOLD, 34, style::primary).on_press(Message::Onboard(Act::Start)),
             ]
             .spacing(12)
             .into()
@@ -444,7 +444,7 @@ impl Rustyard {
         };
         let head = column![
             row![
-                text(if finished { "Done looking." } else { "Looking around…" })
+                text(if finished { "查找完成。" } else { "正在扫描…" })
                     .size(34)
                     .font(style::SEMIBOLD)
                     .width(FILL),
@@ -453,14 +453,14 @@ impl Rustyard {
                         .color(style::ORANGE)
                         .font(style::SEMIBOLD)
                         .size(30),
-                    span("  found").size(15),
+                    span("  已找到").size(15),
                 ]
                 .style(|t: &Theme| text::Style {
                     color: Some(style::muted(t)),
                 }),
             ]
             .align_y(Alignment::Center),
-            muted("Reading program names only. Nothing leaves this computer.").size(15),
+            muted("只读取程序名称，不会向外发送任何数据。").size(15),
             container(bar).padding([8, 0]),
         ]
         .spacing(8);
@@ -507,7 +507,7 @@ impl Rustyard {
                             .style(|t: &Theme| text::Style {
                                 color: Some(style::faint(t)),
                             }),
-                        faint(format!("no Rust version for {} yet", self.host.platform.os.label())).size(13),
+                        faint(format!("尚无 {} 的 Rust 版本", self.host.platform.os.label())).size(13),
                     ]
                     .spacing(12)
                     .align_y(Alignment::Center),
@@ -518,7 +518,7 @@ impl Rustyard {
             list = list.push(line);
         }
         if finished && rows.is_empty() {
-            list = list.push(muted("None of the programs Rustyard knows about are on this computer.").size(15));
+            list = list.push(muted("Rustyard 已知的程序均不在本机上。").size(15));
         }
         column![head, container(list).height(420)].spacing(18).into()
     }
@@ -527,7 +527,7 @@ impl Rustyard {
         let cands = self.candidates();
         if cands.is_empty() {
             return column![
-                text("Nothing to swap right now.").size(34).font(style::SEMIBOLD),
+                text("当前没有可替换的项目。").size(34).font(style::SEMIBOLD),
                 muted(format!(
                     "What Rustyard found here is already Rust, or has no Rust version for this {} yet. \
                      The marketplace has {} more apps to look through.",
@@ -536,7 +536,7 @@ impl Rustyard {
                 ))
                 .size(16)
                 .align_x(Alignment::Center),
-                big("Explore the marketplace", style::SEMIBOLD, 26, style::primary)
+                big("浏览应用商店", style::SEMIBOLD, 26, style::primary)
                     .on_press(Message::Onboard(Act::Finish)),
             ]
             .spacing(18)
@@ -547,7 +547,7 @@ impl Rustyard {
         let title = rich_text![
             span::<(), _>("Found ").color(style::heading(&theme)),
             span(cands.len().to_string()).color(style::ORANGE),
-            span(" to try.").color(style::heading(&theme)),
+            span(" 可试。").color(style::heading(&theme)),
         ]
         .size(34)
         .font(style::SEMIBOLD);
@@ -580,7 +580,7 @@ impl Rustyard {
                     .align_y(Alignment::Start),
                     column![
                         text(app.manifest.name.clone()).size(17).font(style::SEMIBOLD),
-                        faint(clip(&format!("for {old}"), 34)).size(13).font(style::MONO),
+                        faint(clip(&format!("替代 {old}"), 34)).size(13).font(style::MONO),
                     ]
                     .spacing(2),
                     container(description(app.description(), 13.0, text::LineHeight::default())).height(34),
@@ -600,8 +600,8 @@ impl Rustyard {
             groups = groups.push(
                 column![
                     rich_text![
-                        span::<(), _>(format!("Drop-ins ({})", drop_ins.len())).font(style::SEMIBOLD),
-                        span("  ·  same commands, nothing to learn"),
+                        span::<(), _>(format!("可直接替代 ({})", drop_ins.len())).font(style::SEMIBOLD),
+                        span("  ·  同样的命令，无需重新学习"),
                     ]
                     .size(15),
                     grid(cards, 3)
@@ -614,8 +614,8 @@ impl Rustyard {
             groups = groups.push(
                 column![
                     rich_text![
-                        span::<(), _>(format!("Similar ({})", similar.len())).font(style::SEMIBOLD),
-                        span("  ·  new ways to work, next to what you have"),
+                        span::<(), _>(format!("类似 ({})", similar.len())).font(style::SEMIBOLD),
+                        span("  ·  新工作方式，与现有程序并存"),
                     ]
                     .size(15),
                     grid(cards, 3)
@@ -626,9 +626,9 @@ impl Rustyard {
         let n = w.picks.len();
         let go = big(
             match n {
-                0 => "Pick something to oxidize".to_string(),
-                1 => "Oxidize 1 app".to_string(),
-                n => format!("Oxidize {n} apps"),
+                0 => "选择要替换的程序".to_string(),
+                1 => "替换 1 个应用".to_string(),
+                n => format!("替换 {n} 个应用"),
             },
             style::SEMIBOLD,
             26,
@@ -636,10 +636,10 @@ impl Rustyard {
         )
         .on_press_maybe((n > 0).then_some(Message::Onboard(Act::Go)));
         let foot = row![
-            faint("The old programs stay installed. Every swap can be undone in My apps.")
+            faint("旧程序仍会保留，每次替换都可在“我的应用”中撤销。")
                 .size(13)
                 .width(FILL),
-            big("Skip", style::MEDIUM, 22, style::secondary).on_press(Message::Onboard(Act::Skip)),
+            big("跳过", style::MEDIUM, 22, style::secondary).on_press(Message::Onboard(Act::Skip)),
             go,
         ]
         .spacing(12)
@@ -680,12 +680,12 @@ impl Rustyard {
                 .into()
             };
             let state: Element<'_, Message> = if done {
-                container(text("✓ Ready").size(13).font(style::SEMIBOLD))
+                container(text("✓ 就绪").size(13).font(style::SEMIBOLD))
                     .padding([4, 10])
                     .style(style::tint(Tone::Patina))
                     .into()
             } else if failed {
-                container(text("Not installed").size(13))
+                container(text("未安装").size(13))
                     .padding([4, 10])
                     .style(style::tint(Tone::Warn))
                     .into()
@@ -729,10 +729,10 @@ impl Rustyard {
         }
         column![
             column![
-                text(if busy { "Oxidizing…" } else { "Wrapping up…" })
+                text(if busy { "正在查找替代…" } else { "正在收尾…" })
                     .size(34)
                     .font(style::SEMIBOLD),
-                muted("Downloading, checking and swapping in. You can keep working meanwhile.").size(15),
+                muted("正在下载、校验并替换，你可以同时继续工作。").size(15),
             ]
             .spacing(6),
             scrolled(rows).height(Length::Fixed(420.0)),
@@ -769,15 +769,15 @@ impl Rustyard {
         let headline = if swapped.is_empty() {
             rich_text![
                 span::<(), _>(match installed {
-                    0 => "Nothing was installed this time.".to_string(),
-                    1 => "1 new app is ready.".to_string(),
-                    n => format!("{n} new apps are ready."),
+                    0 => "这次没有安装任何内容。".to_string(),
+                    1 => "1 个新应用已就绪。".to_string(),
+                    n => format!("{n} 个新应用已就绪。"),
                 })
                 .color(faded(style::heading(&theme), words)),
             ]
         } else {
             rich_text![
-                span::<(), _>(format!("Your {} is ", self.machine())).color(faded(style::heading(&theme), words)),
+                span::<(), _>(format!("你的 {} ", self.machine())).color(faded(style::heading(&theme), words)),
                 span("oxidized").color(faded(style::ORANGE, words)),
                 span(".").color(faded(style::heading(&theme), words)),
             ]
@@ -787,7 +787,7 @@ impl Rustyard {
         .align_x(Alignment::Center);
         let lead = fading(
             if swapped.is_empty() {
-                "Find them in My apps, ready to open, update or uninstall."
+                "可在“我的应用”中打开、更新或卸载它们。"
             } else {
                 "Type the old names as usual: the Rust versions answer. The old programs are still there, \
                  and every swap can be undone in My apps."
@@ -842,7 +842,7 @@ impl Rustyard {
                 .into()
         });
         let explore: Element<'_, Message> = if t > 0.8 {
-            big("Explore the marketplace", style::SEMIBOLD, 28, style::primary)
+            big("浏览应用商店", style::SEMIBOLD, 28, style::primary)
                 .on_press(Message::Onboard(Act::Finish))
                 .into()
         } else {

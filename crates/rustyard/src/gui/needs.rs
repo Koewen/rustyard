@@ -211,7 +211,7 @@ impl Rustyard {
         let none = wording::nothing_known(&self.index, &self.need, narrowed);
         let q = self.list_query("", self.category.as_deref(), false);
         match self.desktop_only && !search::find(&self.index, &q).hits.is_empty() {
-            true => format!("{none} Turn off “Desktop apps only” to see the rest."),
+            true => format!("{none} 关闭“仅桌面应用”可查看其余内容。"),
             false => none,
         }
     }
@@ -221,7 +221,7 @@ impl Rustyard {
         if features.is_empty() {
             return None;
         }
-        let mut label = row![text("Features").size(13)].spacing(8).align_y(Alignment::Center);
+        let mut label = row![text("功能").size(13)].spacing(8).align_y(Alignment::Center);
         if !self.need.is_empty() {
             label = label.push(
                 container(text(self.need.len().to_string()).size(11).font(style::SEMIBOLD))
@@ -255,7 +255,7 @@ impl Rustyard {
         }
         if self.need.len() > 1 {
             bar = bar.push(
-                button(text("Clear all").size(13).height(FILL).align_y(Alignment::Center))
+                button(text("全部清除").size(13).height(FILL).align_y(Alignment::Center))
                     .height(30)
                     .padding([0, 6])
                     .style(style::link)
@@ -277,7 +277,7 @@ impl Rustyard {
             any = true;
             list = list.push(self.feature_row(f, apps));
         }
-        let find = text_input("Find a feature", &self.feature_find)
+        let find = text_input("查找功能", &self.feature_find)
             .on_input(Message::FindFeature)
             .padding([7, 12])
             .size(13.5)
@@ -292,7 +292,7 @@ impl Rustyard {
         ]
         .spacing(8);
         if !any {
-            body = body.push(faint("No feature by that name here.").size(12.5));
+            body = body.push(faint("此处没有该名称的功能。").size(12.5));
         }
         if self.need.len() >= search::MOST_FEATURES {
             body = body.push(faint(wording::too_many_features()).size(12.5));

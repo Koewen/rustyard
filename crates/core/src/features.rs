@@ -58,11 +58,11 @@ pub enum State {
 impl State {
     pub fn label(self) -> &'static str {
         match self {
-            State::Yes => "Yes",
-            State::Partial => "Partly",
-            State::Plugin => "With a plugin",
-            State::Planned => "Planned",
-            State::No => "No",
+            State::Yes => "是",
+            State::Partial => "部分",
+            State::Plugin => "需插件",
+            State::Planned => "计划中",
+            State::No => "否",
         }
     }
 
@@ -86,10 +86,10 @@ pub enum Source {
 impl Source {
     pub fn label(self) -> &'static str {
         match self {
-            Source::Maintainer => "From Rustyard's maintainers",
-            Source::Author => "From the app's author",
-            Source::Extracted => "From the project's pages",
-            Source::Upstream => "From the project's metadata",
+            Source::Maintainer => "来自 Rustyard 维护者",
+            Source::Author => "来自应用作者",
+            Source::Extracted => "来自项目页面",
+            Source::Upstream => "来自项目元数据",
         }
     }
 }

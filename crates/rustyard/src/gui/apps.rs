@@ -176,7 +176,7 @@ pub(super) fn description<'a>(s: &'a str, size: f32, line_height: text::LineHeig
 }
 
 fn for_line(old: &str, room: f32) -> String {
-    fit_line(&format!("for {old}."), room * HEADING_SIZE / FOR_SIZE)
+    fit_line(&format!("替代 {old}。"), room * HEADING_SIZE / FOR_SIZE)
 }
 
 fn columns(page: f32) -> (usize, f32) {
@@ -254,7 +254,7 @@ fn card_body<'a>(
         marks = marks.push(partly_rust(app));
     }
     if app.new_project() {
-        marks = marks.push(pill("New project", Tone::Warn));
+        marks = marks.push(pill("新项目", Tone::Warn));
     }
     for mark in trust_marks(app, Place::Card) {
         marks = marks.push(mark);
@@ -356,7 +356,7 @@ fn filter_button<'a>(label: impl text::IntoFragment<'a>, active: bool, message: 
 
 pub(super) fn nothing_found(query: &str) -> String {
     format!(
-        "Nothing found for “{}”. Try what the software does, like “search” or “terminal”, or a program you use now.",
+        "没有找到“{}”。试试描述软件用途，如“搜索”或“终端”，或输入你正在用的程序名。",
         query.trim()
     )
 }
@@ -376,18 +376,18 @@ impl Rustyard {
         }
         if self.receipt(&id).is_some() {
             if self.updates().iter().any(|u| u.id == id) {
-                return small("Update", style::primary)
+                return small("更新", style::primary)
                     .width(84)
                     .on_press(Message::Install(vec![id], Intent::Update))
                     .into();
             }
-            return small("Open", style::secondary)
+            return small("打开", style::secondary)
                 .width(84)
                 .on_press(Message::Launch(id))
                 .into();
         }
         if !self.available_here(app) {
-            return faint(format!("Not for {}", self.host.platform.os.label()))
+            return faint(format!("不适用于 {}", self.host.platform.os.label()))
                 .size(12)
                 .into();
         }
@@ -399,9 +399,9 @@ impl Rustyard {
 
     fn install_word(&self, id: &str) -> &'static str {
         if self.unmanaged(id).is_some() {
-            "Manage"
+            "管理"
         } else {
-            "Install"
+            "安装"
         }
     }
 
@@ -431,7 +431,7 @@ impl Rustyard {
         .spacing(16)
         .align_y(Alignment::Center);
         if app.meta.rust_percent > 0 {
-            meta = meta.push(muted(format!("{}% Rust", app.meta.rust_percent)).size(13.5));
+            meta = meta.push(muted(format!("Rust 占 {}%", app.meta.rust_percent)).size(13.5));
         }
         meta = meta.push(Space::new().width(FILL)).push(self.action(app));
         let logo = self.framed(app.id(), &app.manifest.name, 46.0);
@@ -567,7 +567,7 @@ impl Rustyard {
             (!names.is_empty()).then(|| (names.join(", "), app.manifest.overall_relation()))
         }) {
             name = name
-                .push(faint(format!("for {}", clip(&old, 40))).size(14))
+                .push(faint(format!("用于 {}", clip(&old, 40))).size(14))
                 .push(fit(rel));
         }
         if app.unofficial().is_some() {
@@ -605,9 +605,9 @@ impl Rustyard {
 
     pub(super) fn featured_apps(&self) -> Vec<(&App, &'static str)> {
         [
-            ("zed", "Code at the speed of thought."),
-            ("typst", "LaTeX, without the pain."),
-            ("uv", "Python packages, up to 100× faster."),
+            ("zed", "思绪所至，代码即成。"),
+            ("typst", "LaTeX，不再痛苦。"),
+            ("uv", "Python 包，最高快 100 倍。"),
         ]
         .into_iter()
         .filter_map(|(id, line)| Some((self.index.app(id)?, line)))
@@ -636,15 +636,15 @@ impl Rustyard {
         if self.receipt(&id).is_some() {
             if self.updates().iter().any(|u| u.id == id) {
                 return big(
-                    "Update".into(),
+                    "更新".into(),
                     style::primary,
                     Message::Install(vec![id], Intent::Update),
                 );
             }
-            return big("Open".into(), style::secondary, Message::Launch(id));
+            return big("打开".into(), style::secondary, Message::Launch(id));
         }
         if !app.supports(self.host.platform.os) || app.manifest.kind != Kind::Application {
-            return faint(format!("Not for {}", self.host.platform.os.label()))
+            return faint(format!("不适用于 {}", self.host.platform.os.label()))
                 .size(13)
                 .into();
         }
@@ -661,15 +661,15 @@ impl Rustyard {
                 let f = *done as f32 / *total as f32;
                 (0.8 * f, format!("{:.0}%", f * 100.0))
             }
-            Some(Progress::Download { .. }) => (0.2, "Downloading".into()),
-            Some(Progress::Verify) => (0.85, "Checking".into()),
-            Some(Progress::Extract | Progress::Install) => (0.92, "Installing".into()),
+            Some(Progress::Download { .. }) => (0.2, "正在下载".into()),
+            Some(Progress::Verify) => (0.85, "检查中".into()),
+            Some(Progress::Extract | Progress::Install) => (0.92, "正在安装".into()),
             Some(Progress::Output(Output { fraction: Some(f), .. })) => (*f, format!("{:.0}%", f * 100.0)),
             _ => (
                 0.06,
                 self.busy
                     .get(id)
-                    .map_or("Working", |s| s.trim_end_matches('…'))
+                    .map_or("可用", |s| s.trim_end_matches('…'))
                     .to_string(),
             ),
         };
@@ -702,7 +702,7 @@ impl Rustyard {
         let line_height = tallest(list.iter().map(|(_, l)| *l), 36.0, 1.1, style::SEMIBOLD, room);
         let about_height = tallest(about.iter().map(String::as_str), 15.0, 1.45, style::UI, room);
         let eyebrow = match &app.manifest.category {
-            Some(c) => format!("FEATURED  ·  {}", c.to_uppercase()),
+            Some(c) => format!("精选  ·  {}", c.to_uppercase()),
             None => "FEATURED".into(),
         };
         let words = column![
@@ -725,7 +725,7 @@ impl Rustyard {
             Space::new().height(4),
             row![
                 self.main_action(app),
-                button(text("See details").size(14).font(style::SEMIBOLD))
+                button(text("查看详情").size(14).font(style::SEMIBOLD))
                     .padding([0, 8])
                     .style(style::link)
                     .on_press(Message::Open(app.id().to_string())),
@@ -783,9 +783,9 @@ impl Rustyard {
         let swap_all = self.replace_all(&rows);
         let head = row![
             column![
-                group_title("Faster versions of what you use"),
+                group_title("你常用软件的更快替代"),
                 faint(format!(
-                    "Found on this {}",
+                    "本机找到此 {}",
                     match self.host.platform.os {
                         Os::Macos => "Mac",
                         Os::Windows => "PC",
@@ -797,10 +797,10 @@ impl Rustyard {
             .spacing(2)
             .width(FILL),
             (swap_all.len() > 1).then(|| {
-                small(format!("Swap in all {}", swap_all.len()), style::secondary)
+                small(format!("全部替换 {} 个", swap_all.len()), style::secondary)
                     .on_press(Message::Install(swap_all.clone(), Intent::Replace))
             }),
-            button(text(format!("See all {total} \u{2192}")).size(14).font(style::SEMIBOLD))
+            button(text(format!("查看全部 {total} →")).size(14).font(style::SEMIBOLD))
                 .padding([0, 4])
                 .style(style::link)
                 .on_press(Message::Nav(Page::Oxidize)),
@@ -816,11 +816,11 @@ impl Rustyard {
                 let control: Element<'_, Message> = if self.busy.contains_key(&id) {
                     self.busy_button(&id, 96.0, 30.0)
                 } else if self.receipt(&id).is_some_and(|r| !r.replaces.is_empty()) {
-                    badge("Swapped in", Tone::Patina)
+                    badge("已替换启用", Tone::Patina)
                 } else if self.receipt(&id).is_some() {
-                    badge("Installed", Tone::Patina)
+                    badge("已安装", Tone::Patina)
                 } else if *rel == Relation::Direct && !caveat && self.replaceable(app) {
-                    small("Swap in", style::primary)
+                    small("替换启用", style::primary)
                         .width(96)
                         .on_press(Message::Install(vec![id.clone()], Intent::Replace))
                         .into()
@@ -928,7 +928,7 @@ impl Rustyard {
                     container(
                         column![
                             text(capitalize(&c)).size(16).font(style::SEMIBOLD),
-                            faint(format!("{n} apps")).size(13),
+                            faint(format!("{n} 个应用")).size(13),
                         ]
                         .spacing(2)
                     )
@@ -993,7 +993,7 @@ impl Rustyard {
         col = col.push(self.featured_view());
         col = col.push(match self.found_shelf() {
             Some(shelf) => shelf,
-            None => column![group_title("Popular swaps"), self.swaps()].spacing(14).into(),
+            None => column![group_title("热门替换"), self.swaps()].spacing(14).into(),
         });
         let (cols, _) = self.columns();
         let cards: Vec<Element<'_, Message>> = self
@@ -1005,8 +1005,8 @@ impl Rustyard {
         col = col.push(
             column![
                 row![
-                    group_title("Most popular").width(FILL),
-                    button(text("See all \u{2192}").size(14).font(style::SEMIBOLD))
+                    group_title("最受欢迎").width(FILL),
+                    button(text("查看全部 →").size(14).font(style::SEMIBOLD))
                         .padding([0, 4])
                         .style(style::link)
                         .on_press(Message::Nav(Page::Browse)),
@@ -1016,7 +1016,7 @@ impl Rustyard {
             ]
             .spacing(14),
         );
-        col = col.push(column![group_title("Browse by category"), self.category_tiles()].spacing(14));
+        col = col.push(column![group_title("按分类浏览"), self.category_tiles()].spacing(14));
         let desktop: Vec<&App> = self.popular().into_iter().filter(|a| a.manifest.gui).take(5).collect();
         let mut recent: Vec<&App> = self
             .popular()
@@ -1025,10 +1025,10 @@ impl Rustyard {
             .collect();
         recent.sort_by(|a, b| b.meta.released_at.cmp(&a.meta.released_at));
         recent.truncate(5);
-        let desktop = self.ranked("Desktop apps", desktop, |a| {
+        let desktop = self.ranked("桌面应用", desktop, |a| {
             capitalize(a.manifest.category.as_deref().unwrap_or("app"))
         });
-        let recent = self.ranked("New releases", recent, |a| {
+        let recent = self.ranked("新版本发布", recent, |a| {
             let version = a.meta.latest_version.as_deref().map(version::display).unwrap_or("");
             let day = a.meta.released_at.as_deref().and_then(dates::day);
             [Some(version.to_string()), day]
@@ -1048,14 +1048,14 @@ impl Rustyard {
     fn start_menu_ask(&self) -> Option<Element<'_, Message>> {
         let (words, yes, press) = if self.installable && !self.config.start_menu_answered {
             (
-                "Install Rustyard on this computer, so it stays in the Start menu and Windows search finds it.",
-                "Install",
+                "将 Rustyard 安装到本机，使其留在开始菜单并可被 Windows 搜索找到。",
+                "安装",
                 Message::InstallSelf,
             )
         } else if self.start_menu == Some(Own::Missing) && !self.config.start_menu_answered {
             (
-                "Add Rustyard to the Start menu, so you can search for it?",
-                "Add",
+                "将 Rustyard 添加到开始菜单，方便搜索？",
+                "添加",
                 Message::StartMenu(true),
             )
         } else {
@@ -1064,7 +1064,7 @@ impl Rustyard {
         Some(panel(
             row![
                 muted(words).size(13).width(FILL),
-                button(text("Not now").size(13))
+                button(text("暂不").size(13))
                     .padding([6, 14])
                     .style(style::secondary)
                     .on_press(Message::SkipStartMenu),
@@ -1082,7 +1082,7 @@ impl Rustyard {
         (count > self.shown).then(|| {
             container(
                 button(
-                    text(format!("Show {} more", (count - self.shown).min(PAGE)))
+                    text(format!("再显示 {} 个", (count - self.shown).min(PAGE)))
                         .size(14)
                         .font(style::MEDIUM)
                         .height(FILL)
@@ -1109,7 +1109,7 @@ impl Rustyard {
         }
         let mut controls = row![
             filter_button(
-                "Desktop apps only",
+                "仅桌面应用",
                 filters.desktop,
                 Message::FilterSearch(SearchFilters {
                     desktop: !filters.desktop,
@@ -1117,7 +1117,7 @@ impl Rustyard {
                 }),
             ),
             filter_button(
-                format!("For {}", os.label()),
+                format!("适用于 {}", os.label()),
                 filters.current_os,
                 Message::FilterSearch(SearchFilters {
                     current_os: !filters.current_os,
@@ -1129,14 +1129,14 @@ impl Rustyard {
         .align_y(Alignment::Center);
         if active {
             controls = controls.push(
-                button(text("Clear filters").size(13))
+                button(text("清除筛选").size(13))
                     .style(style::link)
                     .on_press(Message::FilterSearch(SearchFilters::default())),
             );
         }
         let controls = controls.wrap().vertical_spacing(6);
         let filtered_out = || -> Element<'_, Message> {
-            muted("No results match these filters. Clear filters to see the full list.")
+            muted("没有符合这些筛选的结果。清除筛选可查看完整列表。")
                 .size(14)
                 .into()
         };
@@ -1159,9 +1159,9 @@ impl Rustyard {
         };
         column![
             group_title(&match count {
-                0 => format!("No results for “{}”", self.query.trim()),
-                1 => format!("1 result for “{}”", self.query.trim()),
-                n => format!("{n} results for “{}”", self.query.trim()),
+                0 => format!("没有“{}”的结果", self.query.trim()),
+                1 => format!("找到 1 个“{}”的结果", self.query.trim()),
+                n => format!("找到 {n} 个“{}”的结果", self.query.trim()),
             }),
             self.feature_filters(),
             controls,
@@ -1203,7 +1203,7 @@ impl Rustyard {
                 words_find,
             });
         }
-        let searched = searched.as_ref().expect("searched just above");
+        let searched = searched.as_ref().expect("见上方搜索");
         let hits = &searched.hits;
         let mut matching = hits
             .iter()
@@ -1256,7 +1256,7 @@ impl Rustyard {
                 unknown,
             });
         }
-        let browsed = browsed.as_ref().expect("listed just above");
+        let browsed = browsed.as_ref().expect("见上方");
         let apps = browsed.apps.iter().map(|at| &self.index.apps[*at]).collect();
         (apps, browsed.unknown)
     }
@@ -1287,7 +1287,7 @@ impl Rustyard {
         let title = self
             .category
             .as_deref()
-            .map_or_else(|| "All apps".to_string(), capitalize);
+            .map_or_else(|| "全部应用".to_string(), capitalize);
         let segment = |label: &'static str, s: Sort| {
             button(text(label).size(13))
                 .padding([5, 14])
@@ -1296,8 +1296,8 @@ impl Rustyard {
         };
         let sorts = container(
             row![
-                segment("Popular", Sort::Popular),
-                segment("Recently updated", Sort::Recent),
+                segment("热门", Sort::Popular),
+                segment("最近更新", Sort::Recent),
                 segment("A–Z", Sort::Name)
             ]
             .spacing(2),
@@ -1305,7 +1305,7 @@ impl Rustyard {
         .padding(3)
         .style(style::segments);
         let desktop = filter_button(
-            "Desktop apps only",
+            "仅桌面应用",
             self.desktop_only,
             Message::DesktopOnly(!self.desktop_only),
         );
@@ -1318,8 +1318,8 @@ impl Rustyard {
                         color: Some(style::heading(t)),
                     }),
                 faint(match count {
-                    1 => "1 app".to_string(),
-                    n => format!("{n} apps"),
+                    1 => "1 个应用".to_string(),
+                    n => format!("{n} 个应用"),
                 })
                 .size(16),
             ]
@@ -1328,7 +1328,7 @@ impl Rustyard {
             row![
                 match self.need.is_empty() {
                     true => Element::from(sorts),
-                    false => faint("Apps known to have them fully come first").size(13).into(),
+                    false => faint("已知完整具备这些功能的应用优先").size(13).into(),
                 },
                 desktop,
                 Space::new().width(FILL)
@@ -1349,7 +1349,7 @@ impl Rustyard {
         } else if !self.need.is_empty() {
             muted(self.nothing_listed()).size(14).into()
         } else {
-            muted("No desktop apps here yet. Turn off “Desktop apps only” to see the rest.")
+            muted("暂无桌面应用。关闭“仅桌面应用”可查看其余内容。")
                 .size(14)
                 .into()
         };
@@ -1365,20 +1365,20 @@ impl Rustyard {
 
     fn back_label(&self) -> String {
         let place = match self.page {
-            Page::Discover if !self.query.trim().is_empty() => "search results",
-            Page::Discover => "Discover",
+            Page::Discover if !self.query.trim().is_empty() => "搜索结果",
+            Page::Discover => "发现",
             Page::Browse => {
                 return format!(
-                    "Back to {}",
-                    self.category.as_deref().map_or("Categories".into(), capitalize)
+                    "返回{}",
+                    self.category.as_deref().map_or("分类".into(), capitalize)
                 );
             }
-            Page::Apps => "My apps",
+            Page::Apps => "我的应用",
             Page::Oxidize => self.oxidize_label(),
-            Page::Settings => "Settings",
-            Page::Port => "Oxidize your app",
+            Page::Settings => "设置",
+            Page::Port => "把你的应用迁移到 Rust",
         };
-        format!("Back to {place}")
+        format!("返回{place}")
     }
 
     pub(super) fn back_bar(&self) -> Option<Element<'_, Message>> {
@@ -1439,11 +1439,11 @@ impl Rustyard {
                     wide(
                         match receipt {
                             None => format!(
-                                "{} and use for {}",
+                                "{} 并用于 {}",
                                 self.install_word(id),
                                 self.old_names(id).join(", ")
                             ),
-                            Some(_) => format!("Use for {}", self.old_names(id).join(", ")),
+                            Some(_) => format!("用于 {}", self.old_names(id).join(", ")),
                         },
                         style::primary,
                     )
@@ -1453,18 +1453,18 @@ impl Rustyard {
                 out.push(match (receipt, update) {
                     (None, _) => wide(
                         if self.unmanaged(id).is_some() {
-                            "Manage with Rustyard"
+                            "交由 Rustyard 管理"
                         } else {
-                            "Install alongside"
+                            "并行安装"
                         },
                         style::secondary,
                     )
                     .on_press(Message::Install(vec![id.into()], Intent::Copy))
                     .into(),
-                    (Some(_), true) => wide("Update", style::secondary)
+                    (Some(_), true) => wide("更新", style::secondary)
                         .on_press(Message::Install(vec![id.into()], Intent::Update))
                         .into(),
-                    (Some(_), false) => wide("Open", style::secondary)
+                    (Some(_), false) => wide("打开", style::secondary)
                         .on_press(Message::Launch(id.into()))
                         .into(),
                 });
@@ -1477,17 +1477,17 @@ impl Rustyard {
             } else if receipt.is_some() {
                 if update {
                     out.push(
-                        wide("Update", style::primary)
+                        wide("更新", style::primary)
                             .on_press(Message::Install(vec![id.into()], Intent::Update))
                             .into(),
                     );
                     out.push(
-                        wide("Open", style::secondary)
+                        wide("打开", style::secondary)
                             .on_press(Message::Launch(id.into()))
                             .into(),
                     );
                 } else {
-                    out.push(wide("Open", style::primary).on_press(Message::Launch(id.into())).into());
+                    out.push(wide("打开", style::primary).on_press(Message::Launch(id.into())).into());
                 }
             } else if self.available_here(app) {
                 out.push(
@@ -1497,14 +1497,14 @@ impl Rustyard {
                 );
             } else {
                 out.push(
-                    container(faint(format!("Not for {}", self.host.platform.os.label())).size(13.5))
+                    container(faint(format!("不适用于 {}", self.host.platform.os.label())).size(13.5))
                         .center_y(38)
                         .into(),
                 );
             }
             if receipt.is_some() {
                 out.push(
-                    wide("Uninstall", style::danger)
+                    wide("卸载", style::danger)
                         .on_press(Message::AskUninstall(id.into()))
                         .into(),
                 );
@@ -1512,7 +1512,7 @@ impl Rustyard {
         }
         if let Some(h) = &app.meta.homepage {
             out.push(
-                wide("Go to website", style::secondary)
+                wide("前往网站", style::secondary)
                     .on_press(Message::Url(h.clone()))
                     .into(),
             );
@@ -1522,7 +1522,7 @@ impl Rustyard {
 
     pub(super) fn detail_view(&self, id: &str) -> Element<'_, Message> {
         let Some(app) = self.index.app(id) else {
-            return muted("This application is no longer in the registry.").into();
+            return muted("此应用已不在软件源中。").into();
         };
         let receipt = self.receipt(id);
 
@@ -1534,16 +1534,16 @@ impl Rustyard {
             chips = chips.push(chip(text(capitalize(c)).size(13)));
         }
         if app.meta.archived {
-            chips = chips.push(pill("Archived", Tone::Warn));
+            chips = chips.push(pill("已归档", Tone::Warn));
         }
         if app.unofficial().is_some() {
-            chips = chips.push(pill("Unofficial", Tone::Warn));
+            chips = chips.push(pill("非官方", Tone::Warn));
         }
         if app.partial_rust() {
             chips = chips.push(partly_rust(app));
         }
         if app.new_project() {
-            chips = chips.push(pill("New project", Tone::Warn));
+            chips = chips.push(pill("新项目", Tone::Warn));
         }
         for mark in trust_marks(app, Place::Page) {
             chips = chips.push(mark);
@@ -1552,13 +1552,13 @@ impl Rustyard {
         match test_here.map(|r| r.outcome) {
             Some(Outcome::Starts) => {
                 chips = chips.push(pill(
-                    format!("Installs and starts on {}", self.host.platform),
+                    format!("在 {} 上安装并启动", self.host.platform),
                     Tone::Patina,
                 ))
             }
             Some(Outcome::Fails) => {
                 chips = chips.push(pill(
-                    format!("Failed our install check on {}", self.host.platform),
+                    format!("在 {} 上未通过安装检查", self.host.platform),
                     Tone::Warn,
                 ))
             }
@@ -1587,7 +1587,7 @@ impl Rustyard {
         if let Some(detail) = app.new_project_detail() {
             notices.push(notice(
                 rich_text![
-                    span::<(), _>("New project.").font(style::SEMIBOLD),
+                    span::<(), _>("新项目。").font(style::SEMIBOLD),
                     span(" "),
                     span(detail)
                 ]
@@ -1600,7 +1600,7 @@ impl Rustyard {
             notices.push(notice(
                 row![
                     notice_text(fix.note).width(FILL),
-                    button(text("Open issue").size(13))
+                    button(text("提交 Issue").size(13))
                         .padding([6, 14])
                         .style(style::secondary)
                         .on_press(Message::Url(fix.issue)),
@@ -1628,12 +1628,12 @@ impl Rustyard {
                 steps.wrap().vertical_spacing(8),
                 soft_line(),
                 row![
-                    button(starred(star_label("Star on GitHub", app.meta.stars), 13.5, style::MEDIUM).height(FILL))
+                    button(starred(star_label("在 GitHub 加星", app.meta.stars), 13.5, style::MEDIUM).height(FILL))
                         .height(34)
                         .padding([0, 14])
                         .style(style::secondary)
                         .on_press(Message::Url(app.manifest.repository.clone())),
-                    faint("Like it? A star tells its developers it helped.").size(13),
+                    faint("喜欢？加星能让开发者知道它有用。").size(13),
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center)
@@ -1646,7 +1646,7 @@ impl Rustyard {
         let only_one = app.manifest.alternatives_to.len() == 1;
         let mut replaces = column![].spacing(0);
         if app.manifest.alternatives_to.is_empty() {
-            replaces = replaces.push(container(muted("No mapping listed.").size(14)).padding([14, 18]));
+            replaces = replaces.push(container(muted("未列出映射。").size(14)).padding([14, 18]));
         }
         for (i, alt) in app.manifest.alternatives_to.iter().enumerate() {
             if i > 0 {
@@ -1672,16 +1672,16 @@ impl Rustyard {
             replaces = replaces.push(container(c).padding([14, 18]).width(FILL));
         }
         let replaces = column![
-            group_title("Replaces"),
+            group_title("替代"),
             container(replaces).width(FILL).style(style::card)
         ]
         .spacing(12);
 
         let tech_toggle = button(
             text(if self.show_tech {
-                "Hide technical details"
+                "隐藏技术细节"
             } else {
-                "Show technical details"
+                "显示技术细节"
             })
             .size(13.5)
             .font(style::SEMIBOLD),
@@ -1690,10 +1690,10 @@ impl Rustyard {
         .padding(0)
         .on_press(Message::ToggleTech);
         let installs = column![
-            group_title("How it installs on this computer"),
+            group_title("它如何安装到本机"),
             self.technical(app, receipt),
             tech_toggle,
-            faint("Rustyard checks where software comes from, not what it does. Being open source or written in Rust does not make software safe.")
+            faint("Rustyard 只核查软件来源，不判断其用途。开源或 Rust 编写并不代表软件安全。")
                 .size(13),
         ]
         .spacing(12);
@@ -1730,9 +1730,9 @@ impl Rustyard {
 
     fn fit_in_words(&self, alt: &Alternative) -> String {
         match alt.relation() {
-            Relation::Direct => "Same job, same way of working: what you know carries over.".into(),
+            Relation::Direct => "相同用途、相同工作方式：原有经验可直接沿用。".into(),
             Relation::Partial => format!(
-                "Covers much of what {} does, but works differently.",
+                "覆盖 {} 的大部分功能，但工作方式不同。",
                 self.index.incumbent_name(alt.name())
             ),
         }
@@ -1745,9 +1745,9 @@ impl Rustyard {
         let direct = alt.relation() == Relation::Direct;
         let name = self.index.incumbent_name(alt.name()).to_string();
         let lead = if direct {
-            format!("Drop-in for {name}.")
+            format!("可直接替代 {name}。")
         } else {
-            format!("Similar to {name}.")
+            format!("类似 {name}。")
         };
         let rest = alt.notes().map_or_else(|| self.fit_in_words(alt), str::to_string);
         Some(
@@ -1797,8 +1797,8 @@ impl Rustyard {
         Some(
             column![
                 row![
-                    group_title(&format!("More in {}", capitalize(category))).width(FILL),
-                    button(text("See all \u{2192}").size(14).font(style::SEMIBOLD))
+                    group_title(&format!("更多{}", capitalize(category))).width(FILL),
+                    button(text("查看全部 →").size(14).font(style::SEMIBOLD))
                         .padding([0, 4])
                         .style(style::link)
                         .on_press(Message::Category(Some(category.to_string()))),
@@ -1853,27 +1853,27 @@ impl Rustyard {
             .released_at
             .as_deref()
             .and_then(dates::day)
-            .map(|d| format!("Released {d}"))
+            .map(|d| format!("发布于 {d}"))
             .unwrap_or_default();
         let strip = row![
             cell(
-                "Stars",
+                "星标",
                 starred(short_number(app.meta.stars), 20.0, style::SEMIBOLD).into(),
-                "on GitHub".into()
+                "在 GitHub 上".into()
             ),
             line(),
-            cell("Version", words(version.to_string()), released),
+            cell("版本", words(version.to_string()), released),
             line(),
             cell(
                 "Rust",
                 words(format!("{}%", app.meta.rust_percent)),
-                "of the code".into()
+                "的代码".into()
             ),
             line(),
             cell(
-                "Works on",
+                "支持平台",
                 words(if app.supports(self.host.platform.os) {
-                    "This computer".into()
+                    "本机".into()
                 } else {
                     format!("Not {}", self.host.platform.os.label())
                 }),
@@ -1904,9 +1904,9 @@ impl Rustyard {
         let value = |s: String| -> Element<'a, Message> { text(s).size(13.5).align_x(Alignment::End).into() };
         let repo = app.manifest.repository.trim_start_matches("https://");
         let mut rows = column![
-            text("App details").size(15).font(style::SEMIBOLD),
+            text("应用详情").size(15).font(style::SEMIBOLD),
             fact(
-                "Source code",
+                "源代码",
                 button(text(repo.trim_start_matches("github.com/").to_string()).size(13.5))
                     .padding(0)
                     .style(style::link)
@@ -1914,7 +1914,7 @@ impl Rustyard {
                     .into()
             ),
             fact(
-                "Latest version",
+                "最新版本",
                 value(
                     app.meta
                         .latest_version
@@ -1925,21 +1925,21 @@ impl Rustyard {
                 )
             ),
             fact(
-                "Installed",
+                "已安装",
                 value(
                     receipt
                         .map(|r| match &r.method {
-                            Method::Package { manager, .. } => format!("With {}", manager.label()),
+                            Method::Package { manager, .. } => format!("使用 {}", manager.label()),
                             _ => version::display(&r.version).to_string(),
                         })
-                        .unwrap_or_else(|| "No".into())
+                        .unwrap_or_else(|| "否".into())
                 )
             ),
-            fact("GitHub stars", value(thousands(app.meta.stars))),
-            fact("Rust", value(format!("{}% of the code", app.meta.rust_percent))),
-            fact("License", value(app.meta.license.clone().unwrap_or_else(|| "–".into()))),
+            fact("GitHub 星标", value(thousands(app.meta.stars))),
+            fact("Rust", value(format!("{}% 的代码", app.meta.rust_percent))),
+            fact("许可证", value(app.meta.license.clone().unwrap_or_else(|| "–".into()))),
             fact(
-                "Last activity",
+                "最近活动",
                 value(
                     app.meta
                         .pushed_at
@@ -1949,7 +1949,7 @@ impl Rustyard {
                 )
             ),
             fact(
-                "Works on",
+                "支持平台",
                 value(
                     Os::ALL
                         .into_iter()
@@ -1968,12 +1968,12 @@ impl Rustyard {
             let mut which = column![].spacing(4).align_x(Alignment::End);
             if !here.is_empty() {
                 which = which.push(text(names(here)).size(13.5).align_x(Alignment::End));
-                which = which.push(badge("On this computer", Tone::Patina));
+                which = which.push(badge("在本机上", Tone::Patina));
             }
             if !other.is_empty() {
                 which = which.push(muted(names(other)).size(13.5).align_x(Alignment::End));
             }
-            rows = rows.push(fact("Package managers", which.into()));
+            rows = rows.push(fact("包管理器", which.into()));
         }
         container(rows).padding([16, 18]).width(FILL).style(style::card).into()
     }
@@ -1981,11 +1981,11 @@ impl Rustyard {
     fn found_here<'a>(&self, app: &'a App) -> Element<'a, Message> {
         panel(
             column![
-                text(format!("Found {} here?", app.manifest.name))
+                text(format!("本机找到 {}？", app.manifest.name))
                     .size(15)
                     .font(style::SEMIBOLD),
-                muted("A star on GitHub helps more people find Rustyard.").size(13.5),
-                button(starred("Star Rustyard", 13.5, style::UI).height(FILL))
+                muted("在 GitHub 加星能让更多人发现 Rustyard。").size(13.5),
+                button(starred("给 Rustyard 加星", 13.5, style::UI).height(FILL))
                     .height(34)
                     .padding([0, 14])
                     .style(style::secondary)
@@ -1997,38 +1997,38 @@ impl Rustyard {
 
     pub(super) fn technical<'a>(&'a self, app: &'a App, receipt: Option<&'a Receipt>) -> Element<'a, Message> {
         let mono = |s: String| text(s).size(12.5).font(style::MONO).line_height(1.75);
-        let mut c = column![mono(format!("platform:     {}", self.host.platform))];
+        let mut c = column![mono(format!("平台：{}", self.host.platform))];
         match self.plans.get(app.id()) {
-            None => c = c.push(muted("Working out how to install on this computer…").size(12.5)),
-            Some(Err(e)) => c = c.push(mono(format!("install:      {e}"))),
+            None => c = c.push(muted("正在分析如何安装到本机…").size(12.5)),
+            Some(Err(e)) => c = c.push(mono(format!("安装：{e}"))),
             Some(Ok(p)) => {
-                c = c.push(mono(format!("method:       {}", p.method_label())));
+                c = c.push(mono(format!("方式：{}", p.method_label())));
                 match &p.action {
                     Action::Download {
                         url, file_name, size, ..
                     } => {
-                        c = c.push(mono(format!("asset:        {file_name} ({} bytes)", thousands(*size))));
-                        c = c.push(mono(format!("source:       {url}")));
+                        c = c.push(mono(format!("资源：{file_name}（{} 字节）", thousands(*size))));
+                        c = c.push(mono(format!("源码：{url}")));
                     }
                     Action::Package { .. } => {
-                        c = c.push(mono(format!("command:      {}", p.command().unwrap_or_default())));
+                        c = c.push(mono(format!("命令：{}", p.command().unwrap_or_default())));
                     }
                 }
-                c = c.push(mono(format!("verification: {}", p.verification.label())));
+                c = c.push(mono(format!("校验：{}", p.verification.label())));
                 for n in &p.notes {
-                    c = c.push(mono(format!("note:         {}", dates::in_text(n))));
+                    c = c.push(mono(format!("备注：{}", dates::in_text(n))));
                 }
             }
         }
         if self.show_tech {
             if let Some(cr) = &app.meta.crate_name {
-                c = c.push(mono(format!("crate:        {cr}")));
+                c = c.push(mono(format!("crate：{cr}")));
             }
             if let Some(r) = receipt {
-                c = c.push(mono(format!("installed as: {}", r.method.label())));
-                c = c.push(mono(format!("verified:     {}", r.verification.label())));
+                c = c.push(mono(format!("安装为：{}", r.method.label())));
+                c = c.push(mono(format!("已验证：{}", r.verification.label())));
                 for f in r.files.iter().chain(&r.executables) {
-                    c = c.push(mono(format!("owns:         {}", f.display())));
+                    c = c.push(mono(format!("归属：{}", f.display())));
                 }
             }
         }
@@ -2041,7 +2041,7 @@ fn features<'a>(index: &'a Index, app: &'a App) -> Option<Element<'a, Message>> 
         return None;
     }
     let rows = app.meta.features.iter().map(|c| feature_row(index, c)).collect();
-    Some(column![group_title("Features"), list(rows, [12, 8])].spacing(12).into())
+    Some(column![group_title("功能"), list(rows, [12, 8])].spacing(12).into())
 }
 
 fn feature_row<'a>(index: &'a Index, claim: &'a Claim) -> Element<'a, Message> {
@@ -2100,7 +2100,7 @@ fn donate(app: &App) -> Option<Element<'_, Message>> {
     let first = links.next()?;
     let mut row = row![
         button(
-            text(format!("Donate on {}", first.label))
+            text(format!("在 {} 上捐赠", first.label))
                 .size(13.5)
                 .font(style::MEDIUM)
                 .height(FILL)
@@ -2115,7 +2115,7 @@ fn donate(app: &App) -> Option<Element<'_, Message>> {
     .align_y(Alignment::Center);
     let mut rest = links.peekable();
     if rest.peek().is_some() {
-        row = row.push(faint("Also on").size(13));
+        row = row.push(faint("还支持").size(13));
         for l in rest {
             row = row.push(
                 button(text(l.label.clone()).size(13.5))
@@ -2127,10 +2127,10 @@ fn donate(app: &App) -> Option<Element<'_, Message>> {
     }
     Some(panel(
         column![
-            text(format!("Support {}", app.manifest.name))
+            text(format!("支持 {}", app.manifest.name))
                 .size(15)
                 .font(style::SEMIBOLD),
-            muted("Donations go to the project, not to Rustyard.").size(13.5),
+            muted("捐赠归项目所有，而非 Rustyard。").size(13.5),
             row.wrap(),
         ]
         .spacing(10),

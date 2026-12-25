@@ -67,9 +67,9 @@ pub enum Kind {
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Application => "Application",
-            Kind::Library => "Library",
-            Kind::Framework => "Framework",
+            Kind::Application => "应用",
+            Kind::Library => "库",
+            Kind::Framework => "框架",
         }
     }
 }
@@ -87,8 +87,8 @@ pub enum Relation {
 impl Relation {
     pub fn label(self) -> &'static str {
         match self {
-            Relation::Direct => "Drop-in",
-            Relation::Partial => "Similar",
+            Relation::Direct => "可直接替代",
+            Relation::Partial => "类似",
         }
     }
 }

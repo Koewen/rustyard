@@ -238,7 +238,7 @@ pub fn retry_in_software(why: &str, detached: bool) -> bool {
     };
     s.marks.fail();
     log(&format!(
-        "DX12 failed while starting: {why}; retrying with the software renderer"
+        "DX12 启动失败：{why}；正在改用软件渲染器重试"
     ));
     std::env::current_exe().is_ok_and(|exe| {
         let mut cmd = relaunch_command(&exe, std::env::args_os().skip(1));
